@@ -1041,7 +1041,8 @@ unsafe fn run_native(
     update_func: Bound<'_, PyAny>,
     kwargs: Option<&Bound<'_, PyDict>>,
 ) -> PyResult<()> {
-    pyo3_log::init();
+    // init() panics if a logger is already installed, e.g. on a second run_native call
+    let _ = pyo3_log::try_init();
     debug!("Trying to get the app lock");
     // ensure thread safety
     let _lock = APP_MUTEX
