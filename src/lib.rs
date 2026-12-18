@@ -287,7 +287,7 @@ impl Context {
         self.0.request_repaint_after(duration);
     }
 
-    /// set_cursor_icon(cursor_icon: int) -> None
+    /// set_cursor_icon(cursor_icon: CursorIcon) -> None
     ///
     /// Set the cursor icon.
     /// Possible values:
@@ -954,7 +954,7 @@ impl Response {
         self.0.mark_changed()
     }
 
-    /// on_hover_ui(update_func: Callable[[Context], None]) -> Response
+    /// on_hover_ui(update_func: Callable[[], None]) -> Response
     ///
     /// Show this UI if the widget was hovered (i.e. a tooltip).
     /// 
@@ -974,7 +974,7 @@ impl Response {
         }
     }
 
-    /// on_disabled_hover_ui(update_func: Callable[[Context], None]) -> Response
+    /// on_disabled_hover_ui(update_func: Callable[[], None]) -> Response
     ///
     /// Show this UI when hovering if the widget is disabled.
     fn on_disabled_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
@@ -988,7 +988,7 @@ impl Response {
         }
     }
 
-    /// on_hover_ui_at_pointer(update_func: Callable[[Context], None]) -> Response
+    /// on_hover_ui_at_pointer(update_func: Callable[[], None]) -> Response
     ///
     /// Like on_hover_ui, but show the ui next to cursor.
     fn on_hover_ui_at_pointer(&self, update_func: Bound<'_, PyAny>) -> Self {
@@ -1002,7 +1002,7 @@ impl Response {
         }
     }
 
-    /// show_tooltip_ui(update_func: Callable[[Context], None]) -> None
+    /// show_tooltip_ui(update_func: Callable[[], None]) -> None
     ///
     /// Always show this tooltip, even if disabled and the user isn’t hovering it.
     /// 
@@ -1116,7 +1116,7 @@ impl Response {
         self.0.clone().scroll_to_me(align.map(|v| v.into()));
     }
 
-    /// context_menu(update_func: Callable[[Context], None]) -> Response | None
+    /// context_menu(update_func: Callable[[], None]) -> Response | None
     ///
     /// Response to secondary clicks (right-clicks) by showing the given menu.
     /// 
@@ -1196,7 +1196,7 @@ impl Bool {
     }
 }
 
-/// __init__() -> int
+/// __init__(value: int) -> Int
 /// Int stores integer value that can be referenced
 ///
 /// Usage::
@@ -1222,7 +1222,7 @@ impl Int {
     }
 }
 
-/// __init__() -> Float
+/// __init__(value: float) -> Float
 /// Float stores float value that can be referenced
 ///
 /// Usage::
@@ -1277,7 +1277,7 @@ impl RGB {
     }
 }
 
-/// __init__() -> datetime
+/// __init__(value: datetime.date) -> Date
 /// Date picker
 ///
 /// Usage::
@@ -1286,7 +1286,7 @@ impl RGB {
 ///     date_picker_button(date)
 #[pyclass]
 struct Date {
-    /// value() -> datetime
+    /// value() -> datetime.date
     #[pyo3(get, set)]
     value: NaiveDate,
 }
@@ -1796,7 +1796,7 @@ unsafe fn run_nested_update_func(ui: &mut egui::Ui, update_fun: Bound<'_, PyAny>
 
 // UI functions
 
-/// heading(text: str) -> None
+/// heading(text: str) -> Response
 ///
 /// Show large text
 ///
@@ -1804,14 +1804,13 @@ unsafe fn run_nested_update_func(ui: &mut egui::Ui, update_fun: Bound<'_, PyAny>
 ///
 ///     heading("hello")
 #[pyfunction]
-unsafe fn heading(text: &str) -> PyResult<()> {
+unsafe fn heading(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.heading(text);
-    Ok(())
+    Ok(Response(ui.heading(text)))
 }
 
-/// monospace(text: str) -> None
+/// monospace(text: str) -> Response
 ///
 /// Show monospace (fixed width) text.
 ///
@@ -1819,14 +1818,13 @@ unsafe fn heading(text: &str) -> PyResult<()> {
 ///
 ///     monospace("hello")
 #[pyfunction]
-unsafe fn monospace(text: &str) -> PyResult<()> {
+unsafe fn monospace(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.monospace(text);
-    Ok(())
+    Ok(Response(ui.monospace(text)))
 }
 
-/// small(text: str) -> None
+/// small(text: str) -> Response
 ///
 /// Show small text.
 ///
@@ -1834,14 +1832,13 @@ unsafe fn monospace(text: &str) -> PyResult<()> {
 ///
 ///     small("hello")
 #[pyfunction]
-unsafe fn small(text: &str) -> PyResult<()> {
+unsafe fn small(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.small(text);
-    Ok(())
+    Ok(Response(ui.small(text)))
 }
 
-/// strong(text: str) -> None
+/// strong(text: str) -> Response
 ///
 /// Show text that stand out a bit (e.g. slightly brighter).
 ///
@@ -1849,14 +1846,13 @@ unsafe fn small(text: &str) -> PyResult<()> {
 ///
 ///     strong("hello")
 #[pyfunction]
-unsafe fn strong(text: &str) -> PyResult<()> {
+unsafe fn strong(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.strong(text);
-    Ok(())
+    Ok(Response(ui.strong(text)))
 }
 
-/// weak(text: str) -> None
+/// weak(text: str) -> Response
 ///
 /// Show text that is weaker (fainter color).
 ///
@@ -1864,14 +1860,13 @@ unsafe fn strong(text: &str) -> PyResult<()> {
 ///
 ///     weak("hello")
 #[pyfunction]
-unsafe fn weak(text: &str) -> PyResult<()> {
+unsafe fn weak(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.weak(text);
-    Ok(())
+    Ok(Response(ui.weak(text)))
 }
 
-/// label(text: str) -> None
+/// label(text: str) -> Response
 ///
 /// Show some text.
 ///
@@ -1879,14 +1874,13 @@ unsafe fn weak(text: &str) -> PyResult<()> {
 ///
 ///     label("some text")
 #[pyfunction]
-unsafe fn label(text: &str) -> PyResult<()> {
+unsafe fn label(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.label(text);
-    Ok(())
+    Ok(Response(ui.label(text)))
 }
 
-/// code(text: str) -> None
+/// code(text: str) -> Response
 ///
 /// Show text as monospace with a gray background.
 ///
@@ -1894,14 +1888,13 @@ unsafe fn label(text: &str) -> PyResult<()> {
 ///
 ///     code("print(42 + 27)")
 #[pyfunction]
-unsafe fn code(text: &str) -> PyResult<()> {
+unsafe fn code(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.code(text);
-    Ok(())
+    Ok(Response(ui.code(text)))
 }
 
-/// code_editor(text: Str) -> None
+/// code_editor(text: Str) -> Response
 ///
 /// Show singleline text field and update the text
 ///
@@ -1911,14 +1904,13 @@ unsafe fn code(text: &str) -> PyResult<()> {
 ///     # inside update func
 ///     code_editor(text)
 #[pyfunction]
-unsafe fn code_editor(text: &mut Str) -> PyResult<()> {
+unsafe fn code_editor(text: &mut Str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.code_editor(&mut text.value);
-    Ok(())
+    Ok(Response(ui.code_editor(&mut text.value)))
 }
 
-/// text_edit_singleline(text: Str, **kwargs) -> None
+/// text_edit_singleline(text: Str, **kwargs) -> Response
 ///
 /// Show singleline text field and update the text
 ///
@@ -1929,7 +1921,7 @@ unsafe fn code_editor(text: &mut Str) -> PyResult<()> {
 ///     text_edit_singleline(text, hint_text="hint me bro")
 #[pyfunction]
 #[pyo3(signature = (text, **kwargs))]
-unsafe fn text_edit_singleline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()> {
+unsafe fn text_edit_singleline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
     let mut w = egui::TextEdit::singleline(&mut text.value);
@@ -1940,11 +1932,10 @@ unsafe fn text_edit_singleline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>
         }
     }
 
-    ui.add(w);
-    Ok(())
+    Ok(Response(ui.add(w)))
 }
 
-/// text_edit_multiline(text: Str, **kwargs) -> None
+/// text_edit_multiline(text: Str, **kwargs) -> Response
 ///
 /// Show multiline text field and update the text
 ///
@@ -1955,7 +1946,7 @@ unsafe fn text_edit_singleline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>
 ///     text_edit_multiline(text, hint_text="hint")
 #[pyfunction]
 #[pyo3(signature = (text, **kwargs))]
-unsafe fn text_edit_multiline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()> {
+unsafe fn text_edit_multiline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
     let mut w = egui::TextEdit::multiline(&mut text.value);
@@ -1966,8 +1957,7 @@ unsafe fn text_edit_multiline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>
         }
     }
 
-    ui.add(w);
-    Ok(())
+    Ok(Response(ui.add(w)))
 }
 
 /// button_clicked(text: str) -> bool
@@ -1985,6 +1975,23 @@ unsafe fn button_clicked(text: &str) -> PyResult<bool> {
     Ok(ui.button(text).clicked())
 }
 
+/// button(text: str) -> Response
+///
+/// Returns button Response
+///
+/// Example::
+///
+///     btn = button("Click me")
+///
+///     if button.clicked("click me"):
+///       print("click me, my friend")
+#[pyfunction]
+unsafe fn button(text: &str) -> PyResult<Response> {
+    let ui = current_ui(&UI)?;
+
+    Ok(Response(ui.button(text)))
+}
+
 /// small_button_clicked(text: str) -> bool
 ///
 /// Returns true if the small button was clicked this frame
@@ -2000,7 +2007,24 @@ unsafe fn small_button_clicked(text: &str) -> PyResult<bool> {
     Ok(ui.small_button(text).clicked())
 }
 
-/// horizontal(update_fun: Callable[[Context], None]) -> None
+/// small_button(text: str) -> Response
+///
+/// Returns button Response
+///
+/// Example::
+///
+///     btn = small_button("Click me")
+///
+///     if button.clicked("click me"):
+///       print("click me, my friend")
+#[pyfunction]
+unsafe fn small_button(text: &str) -> PyResult<Response> {
+    let ui = current_ui(&UI)?;
+
+    Ok(Response(ui.small_button(text)))
+}
+
+/// horizontal(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with horizontal layout. After you have called this, the function registers the contents as any other widget.
 ///
@@ -2015,86 +2039,102 @@ unsafe fn small_button_clicked(text: &str) -> PyResult<bool> {
 ///     
 ///     horizontal(horizontal_update_func)
 #[pyfunction]
-unsafe fn horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .horizontal(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .horizontal(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// horizontal_centered(update_fun: Callable[[Context], None]) -> None
+/// horizontal_centered(update_fun: Callable[[], None]) -> Response
 ///
 /// Like horizontal, but allocates the full vertical height and then centers elements vertically.
 #[pyfunction]
-unsafe fn horizontal_centered(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .horizontal_centered(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn horizontal_centered(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .horizontal_centered(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
-/// horizontal_top(update_fun: Callable[[Context], None]) -> None
+/// horizontal_top(update_fun: Callable[[], None]) -> Response
 ///
 /// Like horizontal, but aligns content with top.
 #[pyfunction]
-unsafe fn horizontal_top(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .horizontal_top(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn horizontal_top(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .horizontal_top(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// horizontal_wrapped(update_fun: Callable[[Context], None]) -> None
+/// horizontal_wrapped(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with horizontal layout that wraps to a new row when it reaches the right edge of the max_size. After you have called this, the function registers the contents as any other widget.
 ///
 /// Elements will be centered on the Y axis, i.e. adjusted up and down to lie in the center of the horizontal layout. The initial height is style.spacing.interact_size.y. Centering is almost always what you want if you are planning to mix widgets or use different types of text.
 #[pyfunction]
-unsafe fn horizontal_wrapped(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .horizontal_wrapped(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn horizontal_wrapped(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .horizontal_wrapped(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// vertical(update_fun: Callable[[Context], None]) -> None
+/// vertical(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with vertical layout. Widgets will be left-justified.
 #[pyfunction]
-unsafe fn vertical(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .vertical(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn vertical(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .vertical(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// vertical_centered(update_fun: Callable[[Context], None]) -> None
+/// vertical_centered(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with vertical layout. Widgets will be horizontally centered.
 #[pyfunction]
-unsafe fn vertical_centered(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .vertical_centered(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn vertical_centered(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .vertical_centered(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// vertical_centered_justified(update_fun: Callable[[Context], None]) -> None
+/// vertical_centered_justified(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with vertical layout. Widgets will be horizontally centered and justified (fill full width).
 #[pyfunction]
-unsafe fn vertical_centered_justified(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .vertical_centered_justified(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn vertical_centered_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .vertical_centered_justified(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// centered_and_justified(update_fun: Callable[[Context], None]) -> None
+/// centered_and_justified(update_fun: Callable[[], None]) -> Response
 ///
 /// This will make the next added widget centered and justified in the available space.
 ///
 /// Only one widget may be added inside update_func!
 #[pyfunction]
-unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .centered_and_justified(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .centered_and_justified(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// collapsing(heading: str, update_fun: Callable[[Context], None]) -> None
+/// collapsing(heading: str, update_fun: Callable[[], None]) -> None
 ///
 /// A CollapsingHeader that starts out collapsed.
 ///
@@ -2105,11 +2145,12 @@ unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     collapsing("collapsed", update_func)
 #[pyfunction]
 unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
+    // TODO add collapsing response class
     current_ui(&UI)?.collapsing(heading, |ui| run_nested_update_func(ui, update_fun));
     Ok(())
 }
 
-/// indent(update_fun: Callable[[Context], None]) -> None
+/// indent(update_fun: Callable[[], None]) -> Response
 ///
 /// Create a child ui which is indented to the right.
 /// Example::
@@ -2118,13 +2159,15 @@ unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()
 ///       heading("I'm indented")
 ///     indent(update_func)
 #[pyfunction]
-unsafe fn indent(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .indent("your mom", |ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn indent(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .indent("your mom", |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// group(update_fun: Callable[[Context], None]) -> None
+/// group(update_fun: Callable[[], None]) -> Response
 ///
 /// Visually groups the contents together.
 ///
@@ -2136,13 +2179,15 @@ unsafe fn indent(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     
 ///     group(update_func)
 #[pyfunction]
-unsafe fn group(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .group(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn group(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .group(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// scroll_area_vertical(update_fun: Callable[[Context], None]) -> None
+/// scroll_area_vertical(update_fun: Callable[[], None]) -> None
 ///
 /// Create a vertical scroll area.
 ///
@@ -2160,7 +2205,7 @@ unsafe fn scroll_area_vertical(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 }
 
 
-/// scroll_area_horizontal(update_fun: Callable[[Context], None]) -> None
+/// scroll_area_horizontal(update_fun: Callable[[], None]) -> None
 ///
 /// Create a horizontal scroll area.
 ///
@@ -2177,7 +2222,7 @@ unsafe fn scroll_area_horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
     egui::ScrollArea::horizontal().show(current_ui(&UI)?, |ui| run_nested_update_func(ui, update_fun)).inner
 }
 
-/// scope(update_fun: Callable[[Context], None]) -> None
+/// scope(update_fun: Callable[[], None]) -> Response
 ///
 /// Create a scoped child ui.
 ///
@@ -2192,13 +2237,15 @@ unsafe fn scroll_area_horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     heading("normal opacity")
 ///     scope(update_func)
 #[pyfunction]
-unsafe fn scope(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .scope(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn scope(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .scope(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// slider_float(value: Float, min: float, max: float, text: str) -> None
+/// slider_float(value: Float, min: float, max: float, text: str) -> Response
 ///
 /// Control float with a slider.
 ///
@@ -2208,14 +2255,15 @@ unsafe fn scope(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     # inside update_func
 ///     slider_float(data, 0, 50, "slide me")
 #[pyfunction]
-unsafe fn slider_float(value: &mut Float, min: f32, max: f32, text: &str) -> PyResult<()> {
+unsafe fn slider_float(value: &mut Float, min: f32, max: f32, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(egui::Slider::new(&mut value.value, min..=max).text(text));
-    Ok(())
+    Ok(Response(
+        ui.add(egui::Slider::new(&mut value.value, min..=max).text(text))
+    ))
 }
 
-/// slider_int(value: Int, min: int, max: int, text: str) -> None
+/// slider_int(value: Int, min: int, max: int, text: str) -> Response
 ///
 /// Control int with a slider.
 ///
@@ -2225,18 +2273,19 @@ unsafe fn slider_float(value: &mut Float, min: f32, max: f32, text: &str) -> PyR
 ///     # inside update_func
 ///     slider_int(data, 0, 50, "slide me")
 #[pyfunction]
-unsafe fn slider_int(value: &mut Int, min: i32, max: i32, text: &str) -> PyResult<()> {
+unsafe fn slider_int(value: &mut Int, min: i32, max: i32, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(
-        egui::Slider::new(&mut value.value, min..=max)
-            .text(text)
-            .integer(),
-    );
-    Ok(())
+    Ok(Response(
+        ui.add(
+            egui::Slider::new(&mut value.value, min..=max)
+                .text(text)
+                .integer(),
+        )
+    ))
 }
 
-/// drag_float(value: Float, min: float, max: float, speed: float) -> None
+/// drag_float(value: Float, min: float, max: float, speed: float) -> Response
 ///
 /// Control float by dragging the number.
 ///
@@ -2246,18 +2295,19 @@ unsafe fn slider_int(value: &mut Int, min: i32, max: i32, text: &str) -> PyResul
 ///     # inside update_func
 ///     drag_float(data, 0, 50, 1.5)
 #[pyfunction]
-unsafe fn drag_float(value: &mut Float, min: f32, max: f32, speed: f32) -> PyResult<()> {
+unsafe fn drag_float(value: &mut Float, min: f32, max: f32, speed: f32) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(
-        egui::DragValue::new(&mut value.value)
-            .speed(speed)
-            .range(min..=max),
-    );
-    Ok(())
+    Ok(Response(
+        ui.add(
+            egui::DragValue::new(&mut value.value)
+                .speed(speed)
+                .range(min..=max),
+        )
+    ))
 }
 
-/// drag_int(value: Int, min: int, max: int, speed: int) -> None
+/// drag_int(value: Int, min: int, max: int, speed: int) -> Response
 ///
 /// Control int by dragging the number.
 ///
@@ -2267,18 +2317,19 @@ unsafe fn drag_float(value: &mut Float, min: f32, max: f32, speed: f32) -> PyRes
 ///     # inside update_func
 ///     drag_int(data, 0, 50, 1)
 #[pyfunction]
-unsafe fn drag_int(value: &mut Int, min: i32, max: i32, speed: i32) -> PyResult<()> {
+unsafe fn drag_int(value: &mut Int, min: i32, max: i32, speed: i32) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(
-        egui::DragValue::new(&mut value.value)
-            .speed(speed)
-            .range(min..=max),
-    );
-    Ok(())
+    Ok(Response(
+        ui.add(
+            egui::DragValue::new(&mut value.value)
+                .speed(speed)
+                .range(min..=max),
+        )
+    ))
 }
 
-/// hyperlink(url: str) -> None
+/// hyperlink(url: str) -> Response
 ///
 /// A clickable hyperlink
 ///
@@ -2286,14 +2337,13 @@ unsafe fn drag_int(value: &mut Int, min: i32, max: i32, speed: i32) -> PyResult<
 ///
 ///     hyperlink("https://github.com/emilk/egui")
 #[pyfunction]
-unsafe fn hyperlink(url: &str) -> PyResult<()> {
+unsafe fn hyperlink(url: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.hyperlink(url);
-    Ok(())
+    Ok(Response(ui.hyperlink(url)))
 }
 
-/// hyperlink_to(label: str, url: str) -> None
+/// hyperlink_to(label: str, url: str) -> Response
 ///
 /// A clickable hyperlink with label
 ///
@@ -2301,11 +2351,10 @@ unsafe fn hyperlink(url: &str) -> PyResult<()> {
 ///
 ///     hyperlink_to("egui on GitHub", "https://www.github.com/emilk/egui/")
 #[pyfunction]
-unsafe fn hyperlink_to(label: &str, url: &str) -> PyResult<()> {
+unsafe fn hyperlink_to(label: &str, url: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.hyperlink_to(label, url);
-    Ok(())
+    Ok(Response(ui.hyperlink_to(label, url)))
 }
 
 /// link_clicked(label: str) -> bool
@@ -2324,7 +2373,7 @@ unsafe fn link_clicked(label: &str) -> PyResult<bool> {
     Ok(ui.link(label).clicked())
 }
 
-/// checkbox(checked: Bool, text: str) -> None
+/// checkbox(checked: Bool, text: str) -> Response
 ///
 /// Show a checkbox.
 ///
@@ -2334,14 +2383,13 @@ unsafe fn link_clicked(label: &str) -> PyResult<bool> {
 ///     # inside update_func
 ///     checkbox(data, "check me")
 #[pyfunction]
-unsafe fn checkbox(checked: &mut Bool, text: &str) -> PyResult<()> {
+unsafe fn checkbox(checked: &mut Bool, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.checkbox(&mut checked.value, text);
-    Ok(())
+    Ok(Response(ui.checkbox(&mut checked.value, text)))
 }
 
-/// toggle_value(selected: Bool, text: str) -> None
+/// toggle_value(selected: Bool, text: str) -> Response
 ///
 /// Acts like a checkbox, but looks like a selectable label.
 ///
@@ -2351,14 +2399,13 @@ unsafe fn checkbox(checked: &mut Bool, text: &str) -> PyResult<()> {
 ///     # inside update_func
 ///     toggle_value(data, "check me")
 #[pyfunction]
-unsafe fn toggle_value(selected: &mut Bool, text: &str) -> PyResult<()> {
+unsafe fn toggle_value(selected: &mut Bool, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.toggle_value(&mut selected.value, text);
-    Ok(())
+    Ok(Response(ui.toggle_value(&mut selected.value, text)))
 }
 
-/// selectable_label(selected: bool, text: str) -> None
+/// selectable_label(selected: bool, text: str) -> Response
 ///
 /// Show a label which can be selected or not.
 ///
@@ -2366,14 +2413,13 @@ unsafe fn toggle_value(selected: &mut Bool, text: &str) -> PyResult<()> {
 ///
 ///     selectable_label(True, "checked")
 #[pyfunction]
-unsafe fn selectable_label(selected: bool, text: &str) -> PyResult<()> {
+unsafe fn selectable_label(selected: bool, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    let _ = ui.selectable_label(selected, text);
-    Ok(())
+    Ok(Response(ui.selectable_label(selected, text)))
 }
 
-/// radio(selected: bool, text: str) -> None
+/// radio(selected: bool, text: str) -> Response
 ///
 /// Show a RadioButton. Often you want to use radio_value instead.
 ///
@@ -2383,14 +2429,13 @@ unsafe fn selectable_label(selected: bool, text: &str) -> PyResult<()> {
 ///     # inside update_func
 ///     toggle_value(data, "check me")
 #[pyfunction]
-unsafe fn radio(selected: bool, text: &str) -> PyResult<()> {
+unsafe fn radio(selected: bool, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    let _ = ui.radio(selected, text);
-    Ok(())
+    Ok(Response(ui.radio(selected, text)))
 }
 
-/// radio_value(current_value: Int, alternative: int, text: str) -> None
+/// radio_value(current_value: Int, alternative: int, text: str) -> Response
 ///
 /// Show a radio button. It is selected if current_value == selected_value. If clicked, selected_value is assigned to current_value.
 ///
@@ -2406,14 +2451,13 @@ unsafe fn radio(selected: bool, text: &str) -> PyResult<()> {
 ///     radio_value(c, GREEN, "green")
 ///     radio_value(c, BLUE, "blue")
 #[pyfunction]
-unsafe fn radio_value(current_value: &mut Int, alternative: i32, text: &str) -> PyResult<()> {
+unsafe fn radio_value(current_value: &mut Int, alternative: i32, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.radio_value(&mut current_value.value, alternative, text);
-    Ok(())
+    Ok(Response(ui.radio_value(&mut current_value.value, alternative, text)))
 }
 
-/// selectable_value(current_value: Int, alternative: int, text: str) -> None
+/// selectable_value(current_value: Int, alternative: int, text: str) -> Response
 ///
 /// Show selectable text. It is selected if current_value == selected_value. If clicked, selected_value is assigned to current_value.
 ///
@@ -2429,17 +2473,18 @@ unsafe fn radio_value(current_value: &mut Int, alternative: i32, text: &str) -> 
 ///     selectable_value(c, GREEN, "green")
 ///     selectable_value(c, BLUE, "blue")
 #[pyfunction]
-unsafe fn selectable_value(current_value: &mut Int, alternative: i32, text: &str) -> PyResult<()> {
+unsafe fn selectable_value(current_value: &mut Int, alternative: i32, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.selectable_value(&mut current_value.value, alternative, text);
-    Ok(())
+    Ok(Response(ui.selectable_value(&mut current_value.value, alternative, text)))
 }
 
-/// combo_box(current_value: Int, alternatives: list[int], names: list[str], label: str) -> None
+/// combo_box(current_value: Int, alternatives: list[int], names: list[str], label: str) -> Response
 ///
 /// Shows a combo box with values defined in "alternatives" and their corresponding names
 /// defined in "names"
+///
+/// Returns Response if the combo box is closed.
 ///
 /// Example::
 ///
@@ -2457,10 +2502,10 @@ unsafe fn combo_box(
     alternatives: Vec<i32>,
     names: Vec<String>,
     label: &str,
-) -> PyResult<()> {
+) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    egui::ComboBox::from_label(label)
+    let r = egui::ComboBox::from_label(label)
         .selected_text(
             names
                 .get(current_value.value.try_into().unwrap_or(0))
@@ -2475,10 +2520,10 @@ unsafe fn combo_box(
                 );
             }
         });
-    Ok(())
+    Ok(Response(r.response))
 }
 
-/// progress(value: float) -> None
+/// progress(value: float) -> Response
 ///
 /// A simple progress bar.
 /// value in the [0, 1] range, where 1 means “completed”.
@@ -2487,14 +2532,13 @@ unsafe fn combo_box(
 ///
 ///     progress(0.5)
 #[pyfunction]
-unsafe fn progress(value: f32) -> PyResult<()> {
+unsafe fn progress(value: f32) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(egui::widgets::ProgressBar::new(value).show_percentage());
-    Ok(())
+    Ok(Response(ui.add(egui::widgets::ProgressBar::new(value).show_percentage())))
 }
 
-/// spinner() -> None
+/// spinner() -> Response
 ///
 /// A spinner widget used to indicate loading.
 ///
@@ -2502,14 +2546,13 @@ unsafe fn progress(value: f32) -> PyResult<()> {
 ///
 ///     spinner()
 #[pyfunction]
-unsafe fn spinner() -> PyResult<()> {
+unsafe fn spinner() -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.spinner();
-    Ok(())
+    Ok(Response(ui.spinner()))
 }
 
-/// color_edit_button_rgb(rgb: RGB) -> None
+/// color_edit_button_rgb(rgb: RGB) -> Response
 ///
 /// Shows a button with the given color. If the user clicks the button, a full color picker is shown.
 ///
@@ -2520,21 +2563,21 @@ unsafe fn spinner() -> PyResult<()> {
 ///     color_edit_button_rgb(color)
 ///     heading(f"r:{color.r} g:{color.g} b:{color.b}")
 #[pyfunction]
-unsafe fn color_edit_button_rgb(rgb: &mut RGB) -> PyResult<()> {
+unsafe fn color_edit_button_rgb(rgb: &mut RGB) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
     let mut tmp: [f32; 3] = [rgb.r, rgb.g, rgb.b];
 
-    ui.color_edit_button_rgb(&mut tmp);
+    let r = ui.color_edit_button_rgb(&mut tmp);
 
     rgb.r = tmp[0];
     rgb.g = tmp[1];
     rgb.b = tmp[2];
 
-    Ok(())
+    Ok(Response(r))
 }
 
-/// image(source: str, **kwargs) -> None
+/// image(source: str, **kwargs) -> Response
 ///
 /// Show an image available at the given uri.
 ///
@@ -2544,7 +2587,7 @@ unsafe fn color_edit_button_rgb(rgb: &mut RGB) -> PyResult<()> {
 ///     image("file://assets/ferris.png", max_height = 50, max_width = 50)
 #[pyfunction]
 #[pyo3(signature = (source, **kwargs))]
-unsafe fn image(source: &str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()> {
+unsafe fn image(source: &str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
     let mut img = egui::Image::new(source);
@@ -2557,8 +2600,7 @@ unsafe fn image(source: &str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()
             img = img.max_width(width.cast::<PyInt>()?.extract()?);
         }
     }
-    ui.add(img);
-    Ok(())
+    Ok(Response(ui.add(img)))
 }
 
 /// image_and_text_clicked(source: str, text: str) -> bool
@@ -2576,7 +2618,7 @@ unsafe fn image_and_text_clicked(source: &str, text: &str) -> PyResult<bool> {
     Ok(ui.add(egui::Button::image_and_text(source, text)).clicked())
 }
 
-/// separator() -> None
+/// separator() -> Response
 ///
 /// A visual separator. A horizontal or vertical line on layout.
 ///
@@ -2584,11 +2626,10 @@ unsafe fn image_and_text_clicked(source: &str, text: &str) -> PyResult<bool> {
 ///
 ///     separator()
 #[pyfunction]
-unsafe fn separator() -> PyResult<()> {
+unsafe fn separator() -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.separator();
-    Ok(())
+    Ok(Response(ui.separator()))
 }
 
 /// set_invisible() -> None
@@ -2607,8 +2648,7 @@ unsafe fn separator() -> PyResult<()> {
 unsafe fn set_invisible() -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.set_invisible();
-    Ok(())
+    Ok(ui.set_invisible())
 }
 
 /// disable() -> None
@@ -2628,11 +2668,10 @@ unsafe fn set_invisible() -> PyResult<()> {
 unsafe fn disable() -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.disable();
-    Ok(())
+    Ok(ui.disable())
 }
 
-/// add_enabled(enabled: bool, update_fun: Callable[[Context], None]) -> None
+/// add_enabled(enabled: bool, update_fun: Callable[[], None]) -> Response
 ///
 /// Add a section that is possibly disabled, i.e. greyed out and non-interactive.
 ///
@@ -2643,10 +2682,12 @@ unsafe fn disable() -> PyResult<()> {
 ///     add_enabled(False, lambda: button_clicked("you can't click me"))
 ///     button_clicked("but you can click me")
 #[pyfunction]
-unsafe fn add_enabled(enabled: bool, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .add_enabled_ui(enabled, |ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn add_enabled(enabled: bool, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .add_enabled_ui(enabled, |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
 /// set_opacity(opacity: float) -> None
@@ -2661,8 +2702,7 @@ unsafe fn add_enabled(enabled: bool, update_fun: Bound<'_, PyAny>) -> PyResult<(
 unsafe fn set_opacity(opacity: f32) -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.set_opacity(opacity);
-    Ok(())
+    Ok(ui.set_opacity(opacity))
 }
 
 /// multiply_opacity(opacity: float) -> None
@@ -2695,7 +2735,7 @@ unsafe fn opacity() -> PyResult<f32> {
     Ok(ui.opacity())
 }
 
-/// date_picker_button(selection: Date) -> None
+/// date_picker_button(selection: Date) -> Response
 ///
 /// Shows a date, and will open a date picker popup when clicked.
 ///
@@ -2705,11 +2745,10 @@ unsafe fn opacity() -> PyResult<f32> {
 ///     # inside update_func
 ///     date_picker_button(date)
 #[pyfunction]
-unsafe fn date_picker_button(selection: &mut Date) -> PyResult<()> {
+unsafe fn date_picker_button(selection: &mut Date) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(egui_extras::DatePickerButton::new(&mut selection.value));
-    Ok(())
+    Ok(Response(ui.add(egui_extras::DatePickerButton::new(&mut selection.value))))
 }
 
 /// add_space(amount: float) -> None
@@ -2725,8 +2764,7 @@ unsafe fn date_picker_button(selection: &mut Date) -> PyResult<()> {
 unsafe fn add_space(amount: f32) -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.add_space(amount);
-    Ok(())
+    Ok(ui.add_space(amount))
 }
 
 
@@ -2744,12 +2782,11 @@ unsafe fn add_space(amount: f32) -> PyResult<()> {
 unsafe fn close_menu() -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.close_menu();
-    Ok(())
+    Ok(ui.close_menu())
 }
 
 
-/// menu_button(title: str, update_fun: Callable[[Context], None]) -> None
+/// menu_button(title: str, update_fun: Callable[[], None]) -> Response
 ///
 /// Create a menu button that when clicked will show the given menu.
 /// 
@@ -2759,47 +2796,47 @@ unsafe fn close_menu() -> PyResult<()> {
 ///
 ///     menu_button("Submenu", lambda: button_clicked("submenu button"))
 #[pyfunction]
-unsafe fn menu_button(title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .menu_button(title, |ui| run_nested_update_func(ui, update_fun))
-        .inner;
-
-    Ok(())
+unsafe fn menu_button(title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .menu_button(title, |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
 
-/// menu_image_button(image_path: str, update_fun: Callable[[Context], None]) -> None
+/// menu_image_button(image_path: str, update_fun: Callable[[], None]) -> Response
 ///
 ///
 /// Example::
 ///
 ///     menu_image_button("https://github.githubassets.com/favicons/favicon.svg", lambda: button_clicked("submenu button"))
 #[pyfunction]
-unsafe fn menu_image_button(image_path: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
+unsafe fn menu_image_button(image_path: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     let icon_data = egui::Image::new(image_path);
 
-    current_ui(&UI)?
-        .menu_image_button(icon_data, |ui| run_nested_update_func(ui, update_fun))
-        .inner;
-
-    Ok(())
+    Ok(Response(
+        current_ui(&UI)?
+            .menu_image_button(icon_data, |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// menu_image_text_button(image_path: str, title: str, update_fun: Callable[[Context], None]) -> None
+/// menu_image_text_button(image_path: str, title: str, update_fun: Callable[[], None]) -> Response
 ///
 ///
 /// Example::
 ///
 ///     menu_image_text_button("https://github.githubassets.com/favicons/favicon.svg", "title", lambda: button_clicked("submenu button"))
 #[pyfunction]
-unsafe fn menu_image_text_button(image_path: &str, title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
+unsafe fn menu_image_text_button(image_path: &str, title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     let icon_data = egui::Image::new(image_path);
 
-    current_ui(&UI)?
-        .menu_image_text_button(icon_data, title, |ui| run_nested_update_func(ui, update_fun))
-        .inner;
-
-    Ok(())
+    Ok(Response(
+        current_ui(&UI)?
+            .menu_image_text_button(icon_data, title, |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
 
@@ -3039,6 +3076,8 @@ mod pyegui {
     use super::Response;
     #[pymodule_export]
     use super::PointerButton;
+    #[pymodule_export]
+    use super::Sense;
 
     #[pymodule_export]
     use super::run_native;
@@ -3065,7 +3104,11 @@ mod pyegui {
     #[pymodule_export]
     use super::button_clicked;
     #[pymodule_export]
+    use super::button;
+    #[pymodule_export]
     use super::small_button_clicked;
+    #[pymodule_export]
+    use super::small_button;
     #[pymodule_export]
     use super::horizontal;
     #[pymodule_export]

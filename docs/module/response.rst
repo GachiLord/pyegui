@@ -2,6 +2,7 @@ Response
 ===================
 
 .. autoclass:: pyegui.PointerButton
+.. autoclass:: pyegui.Sense
 
 .. autoclass:: pyegui.Response
 .. autoattribute:: pyegui.Response.clicked
