@@ -524,6 +524,622 @@ impl Context {
     }
 }
 
+
+/// Mouse button (or similar for touch input)
+///
+/// **Primary**
+/// The primary mouse button is usually the left one.
+/// 
+/// **Secondary**
+/// The secondary mouse button is usually the right one, and most often used for context menus or other optional things.
+/// 
+/// **Middle**
+/// The tertiary mouse button is usually the middle mouse button (e.g. clicking the scroll wheel).
+/// 
+/// **Extra1**
+/// The first extra mouse button on some mice. In web typically corresponds to the Browser back button.
+/// 
+/// **Extra2**
+/// The second extra mouse button on some mice. In web typically corresponds to the Browser forward button.
+#[pyclass(eq, eq_int)]
+#[derive(PartialEq)]
+#[repr(i32)]
+pub enum PointerButton {
+    Primary,
+    Secondary,
+    Middle,
+    Extra1,
+    Extra2,
+}
+
+impl Into<egui::PointerButton> for &PointerButton {
+    fn into(self) -> egui::PointerButton {
+        match self {
+            PointerButton::Primary => egui::PointerButton::Primary,
+            PointerButton::Secondary => egui::PointerButton::Secondary,
+            PointerButton::Middle => egui::PointerButton::Middle,
+            PointerButton::Extra1 => egui::PointerButton::Extra1,
+            PointerButton::Extra2 => egui::PointerButton::Extra2,
+        }
+    }
+}
+
+/// Describes how a widget responds to interaction.
+///
+/// **Hover**
+/// The widget responds to pointer hovering.
+///
+/// **Click**
+/// The widget responds to clicks. Used by buttons, sliders, windows, and similar widgets.
+///
+/// **Drag**
+/// The widget responds to dragging. Used by sliders, windows, scroll bars, and scroll areas.
+///
+/// **Focusable**
+/// The widget can receive focus. Useful for interactive widgets and labels that should be
+/// focusable for screen readers.
+#[pyclass(eq, eq_int)]
+#[derive(PartialEq)]
+#[repr(i32)]
+pub enum Sense {
+    Hover,
+    Click,
+    Drag,
+    Focusable,
+}
+
+impl From<&Sense> for egui::Sense {
+    fn from(value: &Sense) -> Self {
+        match value {
+            Sense::Hover => egui::Sense::HOVER,
+            Sense::Click => egui::Sense::CLICK,
+            Sense::Drag => egui::Sense::DRAG,
+            Sense::Focusable => egui::Sense::FOCUSABLE,
+        }
+    }
+}
+
+/// The result of adding a widget to a Ui.
+/// 
+/// A Response lets you know whether a widget is being hovered, clicked or dragged. It also lets you easily show a tooltip on hover.
+/// 
+/// Whenever something gets added to a Ui, a Response object is returned.
+#[pyclass]
+struct Response(egui::Response);
+
+#[pymethods]
+impl Response {
+
+    /// clicked() -> bool
+    ///
+    /// Returns true if this widget was clicked this frame by the primary button.
+    /// 
+    /// A click is registered when the mouse or touch is released within a certain amount of time and distance from when and where it was pressed.
+    /// 
+    /// This will also return true if the widget was clicked via accessibility integration, or if the widget had keyboard focus and the use pressed Space/Enter.
+    /// 
+    /// Note that the widget must be sensing clicks with Sense.click. button senses clicks; label does not.
+    /// 
+    /// You can use Response.interact to sense more things after adding a widget.
+    #[getter]
+    fn clicked(&self) -> bool {
+        self.0.clicked()
+    }
+        
+    /// clicked_by(button: PointerButton) -> bool
+    ///
+    /// Returns true if this widget was clicked this frame by the given mouse button.
+    /// 
+    /// This will NOT return true if the widget was “clicked” via some accessibility integration, or if the widget had keyboard focus and the user pressed Space/Enter. For that, use Response.clicked instead.
+    /// 
+    /// This will likewise ignore the press-and-hold action on touch screens. Use Response.secondary_clicked instead to also detect that.
+    fn clicked_by(&self, button: &PointerButton) -> bool {
+        self.0.clicked_by(button.into())
+    }
+
+    /// secondary_clicked() -> bool
+    ///
+    /// Returns true if this widget was clicked this frame by the secondary mouse button (e.g. the right mouse button).
+    /// 
+    /// This also returns true if the widget was pressed-and-held on a touch screen.
+    #[getter]
+    fn secondary_clicked(&self) -> bool {
+        self.0.secondary_clicked()
+    }
+
+    /// long_touched() -> bool
+    ///
+    /// Was this long-pressed on a touch screen?
+    /// 
+    /// Usually you want to check Response.secondary_clicked instead.
+    #[getter]
+    fn long_touched(&self) -> bool {
+        self.0.long_touched()
+    }
+
+    /// middle_clicked() -> bool
+    ///
+    /// Returns true if this widget was clicked this frame by the middle mouse button.
+    #[getter]
+    fn middle_clicked(&self) -> bool {
+        self.0.middle_clicked()
+    }
+
+    /// double_clicked() -> bool
+    ///
+    /// Returns true if this widget was double-clicked this frame by the primary button.
+    #[getter]
+    fn double_clicked(&self) -> bool {
+        self.0.double_clicked()
+    }
+
+    /// triple_clicked() -> bool
+    ///
+    /// Returns true if this widget was triple-clicked this frame by the primary button.
+    #[getter]
+    fn triple_clicked(&self) -> bool {
+        self.0.triple_clicked()
+    }
+
+    /// double_clicked_by(button: PointerButton) -> bool
+    ///
+    /// Returns true if this widget was double-clicked this frame by the given button.
+    fn double_clicked_by(&self, button: &PointerButton) -> bool {
+        self.0.double_clicked_by(button.into())
+    }
+
+    /// triple_clicked_by(button: PointerButton) -> bool
+    ///
+    /// Returns true if this widget was triple-clicked this frame by the given button.
+    fn triple_clicked_by(&self, button: &PointerButton) -> bool {
+        self.0.triple_clicked_by(button.into())
+    }
+
+    /// clicked_elsewhere() -> bool
+    ///
+    /// true if there was a click outside the rect of this widget.
+    /// 
+    /// Clicks on widgets contained in this one counts as clicks inside this widget, so that clicking a button in an area will not be considered as clicking “elsewhere” from the area.
+    #[getter]
+    fn clicked_elsewhere(&self) -> bool {
+        self.0.clicked_elsewhere()
+    }
+
+    /// enabled() -> bool
+    ///
+    /// Was the widget enabled? If false, there was no interaction attempted and the widget should be drawn in a gray disabled look.
+    #[getter]
+    fn enabled(&self) -> bool {
+        self.0.enabled()
+    }
+
+    /// hovered() -> bool
+    ///
+    /// The pointer is hovering above this widget or the widget was clicked/tapped this frame.
+    /// In contrast to Response.contains_pointer, this will be false whenever some other widget is being dragged. hovered is always false for disabled widgets.
+    #[getter]
+    fn hovered(&self) -> bool {
+        self.0.hovered()
+    }
+
+    /// contains_pointer() -> bool
+    ///
+    /// Returns true if the pointer is contained by the response rect, and no other widget is covering it.
+    /// 
+    /// In contrast to Response.hovered, this can be true even if some other widget is being dragged. This means it is useful for styling things like drag-and-drop targets. contains_pointer can also be true for disabled widgets.
+    #[getter]
+    fn contains_pointer(&self) -> bool {
+        self.0.contains_pointer()
+    }
+
+    /// has_focus() -> bool
+    ///
+    /// This widget has the keyboard focus (i.e. is receiving key presses).
+    /// 
+    /// This function only returns true if the UI as a whole (e.g. window) also has the keyboard focus. That makes this function suitable for style choices, e.g. a thicker border around focused widgets.
+    #[getter]
+    fn has_focus(&self) -> bool {
+        self.0.has_focus()
+    }
+
+    /// gained_focus() -> bool
+    ///
+    /// True if this widget has keyboard focus this frame, but didn’t last frame.
+    #[getter]
+    fn gained_focus(&self) -> bool {
+        self.0.gained_focus()
+    }
+
+    /// lost_focus() -> bool
+    ///
+    /// The widget had keyboard focus and lost it, either because the user pressed tab or clicked somewhere else, or (in case of a text_edit_singleline/text_edit_multiline) because the user pressed enter.
+    #[getter]
+    fn lost_focus(&self) -> bool {
+        self.0.lost_focus()
+    }
+
+
+    /// request_focus() -> None
+    ///
+    /// Request that this widget get keyboard focus.
+    fn request_focus(&self) {
+        self.0.request_focus()
+    }
+
+    /// surrender_focus() -> None
+    ///
+    /// Surrender keyboard focus for this widget.
+    fn surrender_focus(&self) {
+        self.0.surrender_focus()
+    }
+
+
+    /// drag_started() -> bool
+    ///
+    /// Did a drag on this widget begin this frame?
+    /// 
+    /// This is only true if the widget sense drags. If the widget also senses clicks, this will only become true if the pointer has moved a bit.
+    /// 
+    /// This will only be true for a single frame.
+    #[getter]
+    fn drag_started(&self) -> bool {
+        self.0.drag_started()
+    }
+
+    /// drag_started_by(button: PointerButton) -> bool
+    ///
+    /// Did a drag on this widget by the button begin this frame?
+    /// 
+    /// This is only true if the widget sense drags. If the widget also senses clicks, this will only become true if the pointer has moved a bit.
+    /// 
+    /// This will only be true for a single frame.
+    fn drag_started_by(&self, button: &PointerButton) -> bool {
+        self.0.drag_started_by(button.into())
+    }
+
+    /// dragged() -> bool
+    ///
+    /// The widget is being dragged.
+    /// 
+    /// To find out which button(s), use Response.dragged_by.
+    /// 
+    /// If the widget is only sensitive to drags, this is true as soon as the pointer presses down on it. If the widget also senses clicks, this won’t be true until the pointer has moved a bit, or the user has pressed down for long enough.
+    /// 
+    /// If you want to avoid the delay, use Response.is_pointer_button_down_on instead.
+    /// 
+    /// If the widget is NOT sensitive to drags, this will always be false. You can use Response.interact to sense more things after adding a widget.
+    #[getter]
+    fn dragged(&self) -> bool {
+        self.0.dragged()
+    }
+
+    /// dragged_by(button: PointerButton) -> bool
+    ///
+    /// See Response.dragged.
+    fn dragged_by(&self, button: &PointerButton) -> bool {
+        self.0.dragged_by(button.into())
+    }
+
+
+    /// drag_stopped() -> bool
+    ///
+    /// The widget was being dragged, but now it has been released.
+    #[getter]
+    fn drag_stopped(&self) -> bool {
+        self.0.drag_stopped()
+    }
+
+    /// drag_stopped_by(button: PointerButton) -> bool
+    ///
+    /// The widget was being dragged by the button, but now it has been released.
+    fn drag_stopped_by(&self, button: &PointerButton) -> bool {
+        self.0.drag_stopped_by(button.into())
+    }
+
+    /// drag_delta() -> Pos2
+    ///
+    /// If dragged, how many points were we dragged and in what direction?
+    #[getter]
+    fn drag_delta(&self) -> Pos2 {
+        let p = self.0.drag_delta();
+        Pos2{
+            x: p.x,
+            y: p.y,
+        }
+    }
+
+    /// drag_motion() -> Pos2
+    ///
+    /// If dragged, how far did the mouse move? This will use raw mouse movement if provided by the integration, otherwise will fall back to Response.drag_delta Raw mouse movement is unaccelerated and unclamped by screen boundaries, and does not relate to any position on the screen. This may be useful in certain situations such as draggable values and 3D cameras, where screen position does not matter.
+    #[getter]
+    fn drag_motion(&self) -> Pos2 {
+        let p = self.0.drag_motion();
+        Pos2{
+            x: p.x,
+            y: p.y,
+        }
+    }
+
+    /// dnd_set_drag_payload(payload: Any) -> None
+    ///
+    /// If the user started dragging this widget this frame, store the payload for drag-and-drop.
+    fn dnd_set_drag_payload(&self, payload: Py<PyAny>) {
+        self.0.dnd_set_drag_payload(payload)
+    }
+
+    /// dnd_hover_payload() -> Any | None
+    ///
+    /// Drag-and-Drop: Return what is being held over this widget, if any.
+    /// 
+    /// Only returns something if Response.contains_pointer is true, and the user is drag-dropping something of this type.
+    fn dnd_hover_payload(&self) -> Option<Py<PyAny>> {
+        self.0.dnd_hover_payload::<Py<PyAny>>().map(|v| Arc::<pyo3::Py<PyAny>>::into_inner(v))?
+    }
+
+    /// dnd_release_payload() -> Any | None
+    ///
+    /// Drag-and-Drop: Return what is being dropped onto this widget, if any.
+    /// 
+    /// Only returns something if Response.contains_pointer is true, the user is drag-dropping something of this type, and they released it this frame
+    fn dnd_release_payload(&self) -> Option<Py<PyAny>> {
+        self.0.dnd_release_payload::<Py<PyAny>>().map(|v| Arc::<pyo3::Py<PyAny>>::into_inner(v))?
+    }
+
+
+    /// interact_pointer_pos() -> Pos2 | None
+    ///
+    /// Where the pointer (mouse/touch) were when this widget was clicked or dragged.
+    /// 
+    /// None if the widget is not being interacted with.
+    #[getter]
+    fn interact_pointer_pos(&self) -> Option<Pos2> {
+        let p = self.0.interact_pointer_pos()?;
+        Some(Pos2{
+            x: p.x,
+            y: p.y,
+        })
+    }
+
+    /// hover_pos() -> Pos2 | None
+    ///
+    /// If it is a good idea to show a tooltip, where is pointer?
+    /// 
+    /// None if the pointer is outside the response area.
+    #[getter]
+    fn hover_pos(&self) -> Option<Pos2> {
+        let p = self.0.hover_pos()?;
+        Some(Pos2{
+            x: p.x,
+            y: p.y,
+        })
+    }
+
+    /// is_pointer_button_down_on() -> bool
+    ///
+    /// Is the pointer button currently down on this widget?
+    /// 
+    /// This is true if the pointer is pressing down or dragging a widget, even when dragging outside the widget.
+    /// 
+    /// This could also be thought of as “is this widget being interacted with?”.
+    #[getter]
+    fn is_pointer_button_down_on(&self) -> bool {
+        self.0.is_pointer_button_down_on()
+    }
+
+    /// changed() -> bool
+    ///
+    /// Was the underlying data changed?
+    /// 
+    /// e.g. the slider was dragged, text was entered in a text_edit_singleline/text_edit_multiline etc. Always false for something like a Button.
+    /// 
+    /// Can sometimes be true even though the data didn’t changed (e.g. if the user entered a character and erased it the same frame).
+    /// 
+    /// This is not set if the view of the data was changed. For instance, moving the cursor in a text_edit_singleline/text_edit_multiline does not set this to true.
+    /// 
+    /// Note that this can be true even if the user did not interact with the widget, for instance if an existing slider value was clamped to the given range.
+    #[getter]
+    fn changed(&self) -> bool {
+        self.0.changed()
+    }
+
+
+    /// mark_changed() -> None
+    ///
+    /// Report the data shown by this widget changed.
+    /// 
+    /// This must be called by widgets that represent some mutable data, e.g. checkboxes, sliders etc.
+    /// 
+    /// This should be called when the content changes, but not when the view does. So we call this when the text of a text_edit_singleline/text_edit_multiline, but not when the cursor changes.
+    fn mark_changed(&mut self) {
+        self.0.mark_changed()
+    }
+
+    /// on_hover_ui(update_func: Callable[[Context], None]) -> Response
+    ///
+    /// Show this UI if the widget was hovered (i.e. a tooltip).
+    /// 
+    /// The text will not be visible if the widget is not enabled. For that, use Response.on_disabled_hover_ui instead.
+    /// 
+    /// If you call this multiple times the tooltips will stack underneath the previous ones.
+    /// 
+    /// The widget can contain interactive widgets, such as buttons and links. If so, it will stay open as the user moves their pointer over it. By default, the text of a tooltip is NOT selectable (i.e. interactive)
+    fn on_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
+        unsafe {
+            Response(
+                // TODO: check if this perfomant enough
+                self.0.clone().on_hover_ui(|ui| {
+                    let _ = run_nested_update_func(ui, update_func);
+                })
+            )
+        }
+    }
+
+    /// on_disabled_hover_ui(update_func: Callable[[Context], None]) -> Response
+    ///
+    /// Show this UI when hovering if the widget is disabled.
+    fn on_disabled_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
+        unsafe {
+            Response(
+                // TODO: check if this perfomant enough
+                self.0.clone().on_disabled_hover_ui(|ui| {
+                    let _ = run_nested_update_func(ui, update_func);
+                })
+            )
+        }
+    }
+
+    /// on_hover_ui_at_pointer(update_func: Callable[[Context], None]) -> Response
+    ///
+    /// Like on_hover_ui, but show the ui next to cursor.
+    fn on_hover_ui_at_pointer(&self, update_func: Bound<'_, PyAny>) -> Self {
+        unsafe {
+            Response(
+                // TODO: check if this perfomant enough
+                self.0.clone().on_hover_ui_at_pointer(|ui| {
+                    let _ = run_nested_update_func(ui, update_func);
+                })
+            )
+        }
+    }
+
+    /// show_tooltip_ui(update_func: Callable[[Context], None]) -> None
+    ///
+    /// Always show this tooltip, even if disabled and the user isn’t hovering it.
+    /// 
+    /// This can be used to give attention to a widget during a tutorial.
+    fn show_tooltip_ui(&self, update_func: Bound<'_, PyAny>) {
+        unsafe {
+            // TODO: check if this perfomant enough
+            self.0.clone().show_tooltip_ui(|ui| {
+                let _ = run_nested_update_func(ui, update_func);
+            })
+        }
+    }
+
+    /// show_tooltip_text(text: str) -> None
+    ///
+    /// Always show this tooltip, even if disabled and the user isn’t hovering it.
+    /// 
+    /// This can be used to give attention to a widget during a tutorial.
+    fn show_tooltip_text(&self, text: &str) {
+        // TODO: check if this perfomant enough
+        self.0.clone().show_tooltip_text(text)
+    }
+
+    /// is_tooltip_open() -> bool
+    ///
+    /// Was the tooltip open last frame?
+    #[getter]
+    fn is_tooltip_open(&self) -> bool {
+        self.0.is_tooltip_open()
+    }
+
+    /// on_hover_text_at_pointer(text: str) -> Response
+    ///
+    /// Like on_hover_text, but show the text next to cursor.
+    fn on_hover_text_at_pointer(&self, text: &str) -> Self {
+        Response(
+            self.0.clone().on_hover_text_at_pointer(text)
+        )
+    }
+
+    /// on_hover_text(text: str) -> Response
+    ///
+    /// Show this text if the widget was hovered (i.e. a tooltip).
+    /// 
+    /// The text will not be visible if the widget is not enabled. For that, use Response.on_disabled_hover_text instead.
+    /// 
+    /// If you call this multiple times the tooltips will stack underneath the previous ones.
+    fn on_hover_text(&self, text: &str) -> Self {
+        Response(
+            self.0.clone().on_hover_text(text)
+        )
+    }
+
+    /// highlight() -> Response
+    ///
+    /// Highlight this widget, to make it look like it is hovered, even if it isn’t.
+    /// 
+    /// The highlight takes one frame to take effect if you call this after the widget has been fully rendered.
+    fn highlight(&self) -> Self {
+        Response(
+            self.0.clone().highlight()
+        )
+    }
+
+    /// on_disabled_hover_text(text: str) -> Response
+    ///
+    /// Show this text when hovering if the widget is disabled.
+    fn on_disabled_hover_text(&self, text: &str) -> Self {
+        Response(
+            self.0.clone().on_disabled_hover_text(text)
+        )
+    }
+
+    /// on_hover_cursor(cursor: CursorIcon) -> Response
+    ///
+    /// When hovered, use this icon for the mouse cursor.
+    fn on_hover_cursor(&self, cursor: &CursorIcon) -> Self {
+        Response(
+            self.0.clone().on_hover_cursor(cursor.into())
+        )
+    }
+
+    /// on_hover_and_drag_cursor(cursor: CursorIcon) -> Response
+    ///
+    /// When hovered or dragged, use this icon for the mouse cursor.
+    fn on_hover_and_drag_cursor(&self, cursor: &CursorIcon) -> Self {
+        Response(
+            self.0.clone().on_hover_and_drag_cursor(cursor.into())
+        )
+    }
+
+    /// interact(sense: Sense) -> Response
+    ///
+    /// Sense more interactions (e.g. sense clicks on a Response returned from a label).
+    /// 
+    /// The interaction will occur on the same plane as the original widget, i.e. if the response was from a widget behind button, the interaction will also be behind that button. egui gives priority to the last added widget (the one on top gets clicked first).
+    /// 
+    /// Using this method on a Response that is the result of calling union on multiple Responses is undefined behavior.
+    fn interact(&self, sense: &Sense) -> Self {
+        Response(
+            self.0.clone().interact(sense.into())
+        )
+    }
+
+    /// scroll_to_me(align: Align | None) -> None
+    ///
+    /// Adjust the scroll position until this UI becomes visible.
+    /// 
+    /// If align is Align.TOP it means “put the top of the rect at the top of the scroll area”, etc. If align is None, it’ll scroll enough to bring the UI into view.
+    fn scroll_to_me(&self, align: Option<&Align>) {
+        self.0.clone().scroll_to_me(align.map(|v| v.into()));
+    }
+
+    /// context_menu(update_func: Callable[[Context], None]) -> Response | None
+    ///
+    /// Response to secondary clicks (right-clicks) by showing the given menu.
+    /// 
+    /// Make sure the widget senses clicks
+    fn context_menu(&self, update_func: Bound<'_, PyAny>) -> Option<Self> {
+        unsafe {
+            self.0.clone().context_menu(|ui| {
+                let _ = run_nested_update_func(ui, update_func);
+            }).map(|v| Response(v.response))
+        }
+    }
+
+    /// context_menu_opened() -> bool
+    ///
+    /// Returns whether a context menu is currently open for this widget.
+    /// 
+    /// See Response.context_menu.
+    #[getter]
+    fn context_menu_opened(&self) -> bool {
+        self.0.context_menu_opened()
+    }
+}
+
 /// __init__(value: str) -> Str
 /// Str stores string value that can be referenced
 ///
@@ -2419,6 +3035,10 @@ mod pyegui {
     use super::Pos2;
     #[pymodule_export]
     use super::Align;
+    #[pymodule_export]
+    use super::Response;
+    #[pymodule_export]
+    use super::PointerButton;
 
     #[pymodule_export]
     use super::run_native;

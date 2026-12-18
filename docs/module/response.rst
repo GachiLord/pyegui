@@ -1,0 +1,56 @@
+Response 
+===================
+
+.. autoclass:: pyegui.PointerButton
+
+.. autoclass:: pyegui.Response
+.. autoattribute:: pyegui.Response.clicked
+.. automethod:: pyegui.Response.clicked_by
+.. autoattribute:: pyegui.Response.secondary_clicked
+.. autoattribute:: pyegui.Response.long_touched
+.. autoattribute:: pyegui.Response.middle_clicked
+.. autoattribute:: pyegui.Response.double_clicked
+.. autoattribute:: pyegui.Response.triple_clicked
+.. automethod:: pyegui.Response.double_clicked_by
+.. automethod:: pyegui.Response.triple_clicked_by
+.. autoattribute:: pyegui.Response.clicked_elsewhere
+.. autoattribute:: pyegui.Response.enabled
+.. autoattribute:: pyegui.Response.hovered
+.. autoattribute:: pyegui.Response.contains_pointer
+.. autoattribute:: pyegui.Response.has_focus
+.. autoattribute:: pyegui.Response.gained_focus
+.. autoattribute:: pyegui.Response.lost_focus
+.. automethod:: pyegui.Response.request_focus
+.. automethod:: pyegui.Response.surrender_focus
+.. autoattribute:: pyegui.Response.drag_started
+.. automethod:: pyegui.Response.drag_started_by
+.. autoattribute:: pyegui.Response.dragged
+.. automethod:: pyegui.Response.dragged_by
+.. autoattribute:: pyegui.Response.drag_stopped
+.. automethod:: pyegui.Response.drag_stopped_by
+.. autoattribute:: pyegui.Response.drag_delta
+.. autoattribute:: pyegui.Response.drag_motion
+.. automethod:: pyegui.Response.dnd_set_drag_payload
+.. automethod:: pyegui.Response.dnd_hover_payload
+.. automethod:: pyegui.Response.dnd_release_payload
+.. autoattribute:: pyegui.Response.interact_pointer_pos
+.. autoattribute:: pyegui.Response.hover_pos
+.. autoattribute:: pyegui.Response.is_pointer_button_down_on
+.. autoattribute:: pyegui.Response.changed
+.. automethod:: pyegui.Response.mark_changed
+.. automethod:: pyegui.Response.on_hover_ui
+.. automethod:: pyegui.Response.on_disabled_hover_ui
+.. automethod:: pyegui.Response.on_hover_ui_at_pointer
+.. automethod:: pyegui.Response.show_tooltip_ui
+.. automethod:: pyegui.Response.show_tooltip_text
+.. autoattribute:: pyegui.Response.is_tooltip_open
+.. automethod:: pyegui.Response.on_hover_text_at_pointer
+.. automethod:: pyegui.Response.on_hover_text
+.. automethod:: pyegui.Response.highlight
+.. automethod:: pyegui.Response.on_disabled_hover_text
+.. automethod:: pyegui.Response.on_hover_cursor
+.. automethod:: pyegui.Response.on_hover_and_drag_cursor
+.. automethod:: pyegui.Response.interact
+.. automethod:: pyegui.Response.scroll_to_me
+.. automethod:: pyegui.Response.context_menu
+.. autoattribute:: pyegui.Response.context_menu_opened
