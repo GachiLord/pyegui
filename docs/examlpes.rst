@@ -61,6 +61,16 @@ watch
 .. image:: _static/watch.gif
    :alt: watch screenshot
 
+handle widget events
+--------------------------
+
+.. literalinclude:: ../examples/handle_widget_events.py
+   :language: python
+   :linenos:
+
+.. image:: _static/handle_widget_events.png
+   :alt: watch screenshot
+
 all widgets
 -------------
 

@@ -287,7 +287,7 @@ impl Context {
         self.0.request_repaint_after(duration);
     }
 
-    /// set_cursor_icon(cursor_icon: int) -> None
+    /// set_cursor_icon(cursor_icon: CursorIcon) -> None
     ///
     /// Set the cursor icon.
     /// Possible values:
@@ -524,6 +524,661 @@ impl Context {
     }
 }
 
+
+/// Mouse button (or similar for touch input)
+///
+/// **Primary**
+/// The primary mouse button is usually the left one.
+/// 
+/// **Secondary**
+/// The secondary mouse button is usually the right one, and most often used for context menus or other optional things.
+/// 
+/// **Middle**
+/// The tertiary mouse button is usually the middle mouse button (e.g. clicking the scroll wheel).
+/// 
+/// **Extra1**
+/// The first extra mouse button on some mice. In web typically corresponds to the Browser back button.
+/// 
+/// **Extra2**
+/// The second extra mouse button on some mice. In web typically corresponds to the Browser forward button.
+#[pyclass(eq, eq_int)]
+#[derive(PartialEq)]
+#[repr(i32)]
+pub enum PointerButton {
+    Primary,
+    Secondary,
+    Middle,
+    Extra1,
+    Extra2,
+}
+
+impl Into<egui::PointerButton> for &PointerButton {
+    fn into(self) -> egui::PointerButton {
+        match self {
+            PointerButton::Primary => egui::PointerButton::Primary,
+            PointerButton::Secondary => egui::PointerButton::Secondary,
+            PointerButton::Middle => egui::PointerButton::Middle,
+            PointerButton::Extra1 => egui::PointerButton::Extra1,
+            PointerButton::Extra2 => egui::PointerButton::Extra2,
+        }
+    }
+}
+
+/// Describes how a widget responds to interaction.
+///
+/// **Hover**
+/// The widget responds to pointer hovering.
+///
+/// **Click**
+/// The widget responds to clicks. Used by buttons, sliders, windows, and similar widgets.
+///
+/// **Drag**
+/// The widget responds to dragging. Used by sliders, windows, scroll bars, and scroll areas.
+///
+/// **Focusable**
+/// The widget can receive focus. Useful for interactive widgets and labels that should be
+/// focusable for screen readers.
+#[pyclass(eq, eq_int)]
+#[derive(PartialEq)]
+#[repr(i32)]
+pub enum Sense {
+    Hover,
+    Click,
+    Drag,
+    Focusable,
+}
+
+impl From<&Sense> for egui::Sense {
+    fn from(value: &Sense) -> Self {
+        match value {
+            Sense::Hover => egui::Sense::HOVER,
+            Sense::Click => egui::Sense::CLICK,
+            Sense::Drag => egui::Sense::DRAG,
+            Sense::Focusable => egui::Sense::FOCUSABLE,
+        }
+    }
+}
+
+/// The result of adding a widget to a Ui.
+/// 
+/// A Response lets you know whether a widget is being hovered, clicked or dragged. It also lets you easily show a tooltip on hover.
+/// 
+/// Whenever something gets added to a Ui, a Response object is returned.
+#[derive(Clone)]
+#[pyclass]
+struct Response(egui::Response);
+
+#[pymethods]
+impl Response {
+
+    /// clicked() -> bool
+    ///
+    /// Returns true if this widget was clicked this frame by the primary button.
+    /// 
+    /// A click is registered when the mouse or touch is released within a certain amount of time and distance from when and where it was pressed.
+    /// 
+    /// This will also return true if the widget was clicked via accessibility integration, or if the widget had keyboard focus and the use pressed Space/Enter.
+    /// 
+    /// Note that the widget must be sensing clicks with Sense.click. button senses clicks; label does not.
+    /// 
+    /// You can use Response.interact to sense more things after adding a widget.
+    #[getter]
+    fn clicked(&self) -> bool {
+        self.0.clicked()
+    }
+        
+    /// clicked_by(button: PointerButton) -> bool
+    ///
+    /// Returns true if this widget was clicked this frame by the given mouse button.
+    /// 
+    /// This will NOT return true if the widget was “clicked” via some accessibility integration, or if the widget had keyboard focus and the user pressed Space/Enter. For that, use Response.clicked instead.
+    /// 
+    /// This will likewise ignore the press-and-hold action on touch screens. Use Response.secondary_clicked instead to also detect that.
+    fn clicked_by(&self, button: &PointerButton) -> bool {
+        self.0.clicked_by(button.into())
+    }
+
+    /// secondary_clicked() -> bool
+    ///
+    /// Returns true if this widget was clicked this frame by the secondary mouse button (e.g. the right mouse button).
+    /// 
+    /// This also returns true if the widget was pressed-and-held on a touch screen.
+    #[getter]
+    fn secondary_clicked(&self) -> bool {
+        self.0.secondary_clicked()
+    }
+
+    /// long_touched() -> bool
+    ///
+    /// Was this long-pressed on a touch screen?
+    /// 
+    /// Usually you want to check Response.secondary_clicked instead.
+    #[getter]
+    fn long_touched(&self) -> bool {
+        self.0.long_touched()
+    }
+
+    /// middle_clicked() -> bool
+    ///
+    /// Returns true if this widget was clicked this frame by the middle mouse button.
+    #[getter]
+    fn middle_clicked(&self) -> bool {
+        self.0.middle_clicked()
+    }
+
+    /// double_clicked() -> bool
+    ///
+    /// Returns true if this widget was double-clicked this frame by the primary button.
+    #[getter]
+    fn double_clicked(&self) -> bool {
+        self.0.double_clicked()
+    }
+
+    /// triple_clicked() -> bool
+    ///
+    /// Returns true if this widget was triple-clicked this frame by the primary button.
+    #[getter]
+    fn triple_clicked(&self) -> bool {
+        self.0.triple_clicked()
+    }
+
+    /// double_clicked_by(button: PointerButton) -> bool
+    ///
+    /// Returns true if this widget was double-clicked this frame by the given button.
+    fn double_clicked_by(&self, button: &PointerButton) -> bool {
+        self.0.double_clicked_by(button.into())
+    }
+
+    /// triple_clicked_by(button: PointerButton) -> bool
+    ///
+    /// Returns true if this widget was triple-clicked this frame by the given button.
+    fn triple_clicked_by(&self, button: &PointerButton) -> bool {
+        self.0.triple_clicked_by(button.into())
+    }
+
+    /// clicked_elsewhere() -> bool
+    ///
+    /// true if there was a click outside the rect of this widget.
+    /// 
+    /// Clicks on widgets contained in this one counts as clicks inside this widget, so that clicking a button in an area will not be considered as clicking “elsewhere” from the area.
+    #[getter]
+    fn clicked_elsewhere(&self) -> bool {
+        self.0.clicked_elsewhere()
+    }
+
+    /// enabled() -> bool
+    ///
+    /// Was the widget enabled? If false, there was no interaction attempted and the widget should be drawn in a gray disabled look.
+    #[getter]
+    fn enabled(&self) -> bool {
+        self.0.enabled()
+    }
+
+    /// hovered() -> bool
+    ///
+    /// The pointer is hovering above this widget or the widget was clicked/tapped this frame.
+    /// In contrast to Response.contains_pointer, this will be false whenever some other widget is being dragged. hovered is always false for disabled widgets.
+    #[getter]
+    fn hovered(&self) -> bool {
+        self.0.hovered()
+    }
+
+    /// contains_pointer() -> bool
+    ///
+    /// Returns true if the pointer is contained by the response rect, and no other widget is covering it.
+    /// 
+    /// In contrast to Response.hovered, this can be true even if some other widget is being dragged. This means it is useful for styling things like drag-and-drop targets. contains_pointer can also be true for disabled widgets.
+    #[getter]
+    fn contains_pointer(&self) -> bool {
+        self.0.contains_pointer()
+    }
+
+    /// has_focus() -> bool
+    ///
+    /// This widget has the keyboard focus (i.e. is receiving key presses).
+    /// 
+    /// This function only returns true if the UI as a whole (e.g. window) also has the keyboard focus. That makes this function suitable for style choices, e.g. a thicker border around focused widgets.
+    #[getter]
+    fn has_focus(&self) -> bool {
+        self.0.has_focus()
+    }
+
+    /// gained_focus() -> bool
+    ///
+    /// True if this widget has keyboard focus this frame, but didn’t last frame.
+    #[getter]
+    fn gained_focus(&self) -> bool {
+        self.0.gained_focus()
+    }
+
+    /// lost_focus() -> bool
+    ///
+    /// The widget had keyboard focus and lost it, either because the user pressed tab or clicked somewhere else, or (in case of a text_edit_singleline/text_edit_multiline) because the user pressed enter.
+    #[getter]
+    fn lost_focus(&self) -> bool {
+        self.0.lost_focus()
+    }
+
+
+    /// request_focus() -> None
+    ///
+    /// Request that this widget get keyboard focus.
+    fn request_focus(&self) {
+        self.0.request_focus()
+    }
+
+    /// surrender_focus() -> None
+    ///
+    /// Surrender keyboard focus for this widget.
+    fn surrender_focus(&self) {
+        self.0.surrender_focus()
+    }
+
+
+    /// drag_started() -> bool
+    ///
+    /// Did a drag on this widget begin this frame?
+    /// 
+    /// This is only true if the widget sense drags. If the widget also senses clicks, this will only become true if the pointer has moved a bit.
+    /// 
+    /// This will only be true for a single frame.
+    #[getter]
+    fn drag_started(&self) -> bool {
+        self.0.drag_started()
+    }
+
+    /// drag_started_by(button: PointerButton) -> bool
+    ///
+    /// Did a drag on this widget by the button begin this frame?
+    /// 
+    /// This is only true if the widget sense drags. If the widget also senses clicks, this will only become true if the pointer has moved a bit.
+    /// 
+    /// This will only be true for a single frame.
+    fn drag_started_by(&self, button: &PointerButton) -> bool {
+        self.0.drag_started_by(button.into())
+    }
+
+    /// dragged() -> bool
+    ///
+    /// The widget is being dragged.
+    /// 
+    /// To find out which button(s), use Response.dragged_by.
+    /// 
+    /// If the widget is only sensitive to drags, this is true as soon as the pointer presses down on it. If the widget also senses clicks, this won’t be true until the pointer has moved a bit, or the user has pressed down for long enough.
+    /// 
+    /// If you want to avoid the delay, use Response.is_pointer_button_down_on instead.
+    /// 
+    /// If the widget is NOT sensitive to drags, this will always be false. You can use Response.interact to sense more things after adding a widget.
+    #[getter]
+    fn dragged(&self) -> bool {
+        self.0.dragged()
+    }
+
+    /// dragged_by(button: PointerButton) -> bool
+    ///
+    /// See Response.dragged.
+    fn dragged_by(&self, button: &PointerButton) -> bool {
+        self.0.dragged_by(button.into())
+    }
+
+
+    /// drag_stopped() -> bool
+    ///
+    /// The widget was being dragged, but now it has been released.
+    #[getter]
+    fn drag_stopped(&self) -> bool {
+        self.0.drag_stopped()
+    }
+
+    /// drag_stopped_by(button: PointerButton) -> bool
+    ///
+    /// The widget was being dragged by the button, but now it has been released.
+    fn drag_stopped_by(&self, button: &PointerButton) -> bool {
+        self.0.drag_stopped_by(button.into())
+    }
+
+    /// drag_delta() -> Pos2
+    ///
+    /// If dragged, how many points were we dragged and in what direction?
+    #[getter]
+    fn drag_delta(&self) -> Pos2 {
+        let p = self.0.drag_delta();
+        Pos2{
+            x: p.x,
+            y: p.y,
+        }
+    }
+
+    /// drag_motion() -> Pos2
+    ///
+    /// If dragged, how far did the mouse move? This will use raw mouse movement if provided by the integration, otherwise will fall back to Response.drag_delta Raw mouse movement is unaccelerated and unclamped by screen boundaries, and does not relate to any position on the screen. This may be useful in certain situations such as draggable values and 3D cameras, where screen position does not matter.
+    #[getter]
+    fn drag_motion(&self) -> Pos2 {
+        let p = self.0.drag_motion();
+        Pos2{
+            x: p.x,
+            y: p.y,
+        }
+    }
+
+    /// dnd_set_drag_payload(payload: Any) -> None
+    ///
+    /// If the user started dragging this widget this frame, store the payload for drag-and-drop.
+    fn dnd_set_drag_payload(&self, payload: Py<PyAny>) {
+        self.0.dnd_set_drag_payload(payload)
+    }
+
+    /// dnd_hover_payload() -> Any | None
+    ///
+    /// Drag-and-Drop: Return what is being held over this widget, if any.
+    /// 
+    /// Only returns something if Response.contains_pointer is true, and the user is drag-dropping something of this type.
+    fn dnd_hover_payload(&self) -> Option<Py<PyAny>> {
+        self.0.dnd_hover_payload::<Py<PyAny>>().map(|v| Arc::<pyo3::Py<PyAny>>::into_inner(v))?
+    }
+
+    /// dnd_release_payload() -> Any | None
+    ///
+    /// Drag-and-Drop: Return what is being dropped onto this widget, if any.
+    /// 
+    /// Only returns something if Response.contains_pointer is true, the user is drag-dropping something of this type, and they released it this frame
+    fn dnd_release_payload(&self) -> Option<Py<PyAny>> {
+        self.0.dnd_release_payload::<Py<PyAny>>().map(|v| Arc::<pyo3::Py<PyAny>>::into_inner(v))?
+    }
+
+
+    /// interact_pointer_pos() -> Pos2 | None
+    ///
+    /// Where the pointer (mouse/touch) were when this widget was clicked or dragged.
+    /// 
+    /// None if the widget is not being interacted with.
+    #[getter]
+    fn interact_pointer_pos(&self) -> Option<Pos2> {
+        let p = self.0.interact_pointer_pos()?;
+        Some(Pos2{
+            x: p.x,
+            y: p.y,
+        })
+    }
+
+    /// hover_pos() -> Pos2 | None
+    ///
+    /// If it is a good idea to show a tooltip, where is pointer?
+    /// 
+    /// None if the pointer is outside the response area.
+    #[getter]
+    fn hover_pos(&self) -> Option<Pos2> {
+        let p = self.0.hover_pos()?;
+        Some(Pos2{
+            x: p.x,
+            y: p.y,
+        })
+    }
+
+    /// is_pointer_button_down_on() -> bool
+    ///
+    /// Is the pointer button currently down on this widget?
+    /// 
+    /// This is true if the pointer is pressing down or dragging a widget, even when dragging outside the widget.
+    /// 
+    /// This could also be thought of as “is this widget being interacted with?”.
+    #[getter]
+    fn is_pointer_button_down_on(&self) -> bool {
+        self.0.is_pointer_button_down_on()
+    }
+
+    /// changed() -> bool
+    ///
+    /// Was the underlying data changed?
+    /// 
+    /// e.g. the slider was dragged, text was entered in a text_edit_singleline/text_edit_multiline etc. Always false for something like a Button.
+    /// 
+    /// Can sometimes be true even though the data didn’t changed (e.g. if the user entered a character and erased it the same frame).
+    /// 
+    /// This is not set if the view of the data was changed. For instance, moving the cursor in a text_edit_singleline/text_edit_multiline does not set this to true.
+    /// 
+    /// Note that this can be true even if the user did not interact with the widget, for instance if an existing slider value was clamped to the given range.
+    #[getter]
+    fn changed(&self) -> bool {
+        self.0.changed()
+    }
+
+
+    /// mark_changed() -> None
+    ///
+    /// Report the data shown by this widget changed.
+    /// 
+    /// This must be called by widgets that represent some mutable data, e.g. checkboxes, sliders etc.
+    /// 
+    /// This should be called when the content changes, but not when the view does. So we call this when the text of a text_edit_singleline/text_edit_multiline, but not when the cursor changes.
+    fn mark_changed(&mut self) {
+        self.0.mark_changed()
+    }
+
+    /// on_hover_ui(update_func: Callable[[], None]) -> Response
+    ///
+    /// Show this UI if the widget was hovered (i.e. a tooltip).
+    /// 
+    /// The text will not be visible if the widget is not enabled. For that, use Response.on_disabled_hover_ui instead.
+    /// 
+    /// If you call this multiple times the tooltips will stack underneath the previous ones.
+    /// 
+    /// The widget can contain interactive widgets, such as buttons and links. If so, it will stay open as the user moves their pointer over it. By default, the text of a tooltip is NOT selectable (i.e. interactive)
+    fn on_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
+        unsafe {
+            Response(
+                self.0.clone().on_hover_ui(|ui| {
+                    let _ = run_nested_update_func(ui, update_func);
+                })
+            )
+        }
+    }
+
+    /// on_disabled_hover_ui(update_func: Callable[[], None]) -> Response
+    ///
+    /// Show this UI when hovering if the widget is disabled.
+    fn on_disabled_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
+        unsafe {
+            Response(
+                self.0.clone().on_disabled_hover_ui(|ui| {
+                    let _ = run_nested_update_func(ui, update_func);
+                })
+            )
+        }
+    }
+
+    /// on_hover_ui_at_pointer(update_func: Callable[[], None]) -> Response
+    ///
+    /// Like on_hover_ui, but show the ui next to cursor.
+    fn on_hover_ui_at_pointer(&self, update_func: Bound<'_, PyAny>) -> Self {
+        unsafe {
+            Response(
+                self.0.clone().on_hover_ui_at_pointer(|ui| {
+                    let _ = run_nested_update_func(ui, update_func);
+                })
+            )
+        }
+    }
+
+    /// show_tooltip_ui(update_func: Callable[[], None]) -> None
+    ///
+    /// Always show this tooltip, even if disabled and the user isn’t hovering it.
+    /// 
+    /// This can be used to give attention to a widget during a tutorial.
+    fn show_tooltip_ui(&self, update_func: Bound<'_, PyAny>) {
+        unsafe {
+            self.0.clone().show_tooltip_ui(|ui| {
+                let _ = run_nested_update_func(ui, update_func);
+            })
+        }
+    }
+
+    /// show_tooltip_text(text: str) -> None
+    ///
+    /// Always show this tooltip, even if disabled and the user isn’t hovering it.
+    /// 
+    /// This can be used to give attention to a widget during a tutorial.
+    fn show_tooltip_text(&self, text: &str) {
+        self.0.clone().show_tooltip_text(text)
+    }
+
+    /// is_tooltip_open() -> bool
+    ///
+    /// Was the tooltip open last frame?
+    #[getter]
+    fn is_tooltip_open(&self) -> bool {
+        self.0.is_tooltip_open()
+    }
+
+    /// on_hover_text_at_pointer(text: str) -> Response
+    ///
+    /// Like on_hover_text, but show the text next to cursor.
+    fn on_hover_text_at_pointer(&self, text: &str) -> Self {
+        Response(
+            self.0.clone().on_hover_text_at_pointer(text)
+        )
+    }
+
+    /// on_hover_text(text: str) -> Response
+    ///
+    /// Show this text if the widget was hovered (i.e. a tooltip).
+    /// 
+    /// The text will not be visible if the widget is not enabled. For that, use Response.on_disabled_hover_text instead.
+    /// 
+    /// If you call this multiple times the tooltips will stack underneath the previous ones.
+    fn on_hover_text(&self, text: &str) -> Self {
+        Response(
+            self.0.clone().on_hover_text(text)
+        )
+    }
+
+    /// highlight() -> Response
+    ///
+    /// Highlight this widget, to make it look like it is hovered, even if it isn’t.
+    /// 
+    /// The highlight takes one frame to take effect if you call this after the widget has been fully rendered.
+    fn highlight(&self) -> Self {
+        Response(
+            self.0.clone().highlight()
+        )
+    }
+
+    /// on_disabled_hover_text(text: str) -> Response
+    ///
+    /// Show this text when hovering if the widget is disabled.
+    fn on_disabled_hover_text(&self, text: &str) -> Self {
+        Response(
+            self.0.clone().on_disabled_hover_text(text)
+        )
+    }
+
+    /// on_hover_cursor(cursor: CursorIcon) -> Response
+    ///
+    /// When hovered, use this icon for the mouse cursor.
+    fn on_hover_cursor(&self, cursor: &CursorIcon) -> Self {
+        Response(
+            self.0.clone().on_hover_cursor(cursor.into())
+        )
+    }
+
+    /// on_hover_and_drag_cursor(cursor: CursorIcon) -> Response
+    ///
+    /// When hovered or dragged, use this icon for the mouse cursor.
+    fn on_hover_and_drag_cursor(&self, cursor: &CursorIcon) -> Self {
+        Response(
+            self.0.clone().on_hover_and_drag_cursor(cursor.into())
+        )
+    }
+
+    /// interact(sense: Sense) -> Response
+    ///
+    /// Sense more interactions (e.g. sense clicks on a Response returned from a label).
+    /// 
+    /// The interaction will occur on the same plane as the original widget, i.e. if the response was from a widget behind button, the interaction will also be behind that button. egui gives priority to the last added widget (the one on top gets clicked first).
+    /// 
+    /// Using this method on a Response that is the result of calling union on multiple Responses is undefined behavior.
+    fn interact(&self, sense: &Sense) -> Self {
+        Response(
+            self.0.clone().interact(sense.into())
+        )
+    }
+
+    /// scroll_to_me(align: Align | None) -> None
+    ///
+    /// Adjust the scroll position until this UI becomes visible.
+    /// 
+    /// If align is Align.TOP it means “put the top of the rect at the top of the scroll area”, etc. If align is None, it’ll scroll enough to bring the UI into view.
+    fn scroll_to_me(&self, align: Option<&Align>) {
+        self.0.clone().scroll_to_me(align.map(|v| v.into()));
+    }
+
+    /// context_menu(update_func: Callable[[], None]) -> Response | None
+    ///
+    /// Response to secondary clicks (right-clicks) by showing the given menu.
+    /// 
+    /// Make sure the widget senses clicks
+    fn context_menu(&self, update_func: Bound<'_, PyAny>) -> Option<Self> {
+        unsafe {
+            self.0.clone().context_menu(|ui| {
+                let _ = run_nested_update_func(ui, update_func);
+            }).map(|v| Response(v.response))
+        }
+    }
+
+    /// context_menu_opened() -> bool
+    ///
+    /// Returns whether a context menu is currently open for this widget.
+    /// 
+    /// See Response.context_menu.
+    #[getter]
+    fn context_menu_opened(&self) -> bool {
+        self.0.context_menu_opened()
+    }
+}
+
+/// The response from collapsing().
+#[pyclass]
+struct CollapsingResponse {
+
+    /// header_response() -> Response
+    ///
+    /// Response of the actual clickable header.
+    #[pyo3(get)]
+    header_response: Response,
+
+    /// body_response() -> Response
+    ///
+    /// None iff collapsed
+    #[pyo3(get)]
+    body_response: Option<Response>,
+
+    /// body_response() -> Response
+    ///
+    /// 0.0 if fully closed, 1.0 if fully open, and something in-between while animating.
+    #[pyo3(get)]
+    openness: f32,
+}
+
+#[pymethods]
+impl CollapsingResponse {
+
+    /// fully_closed() -> bool
+    ///
+    /// Was the collapsing() fully closed (and not being animated)?
+    #[getter]
+    fn fully_closed(&self) -> bool {
+        self.openness <= 0.0
+    }
+
+    /// fully_open() -> bool
+    ///
+    /// Was the collapsing() fully open (and not being animated)?
+    #[getter]
+    fn fully_open(&self) -> bool {
+        self.openness >= 1.0
+    }
+}
+
 /// __init__(value: str) -> Str
 /// Str stores string value that can be referenced
 ///
@@ -580,7 +1235,7 @@ impl Bool {
     }
 }
 
-/// __init__() -> int
+/// __init__(value: int) -> Int
 /// Int stores integer value that can be referenced
 ///
 /// Usage::
@@ -606,7 +1261,7 @@ impl Int {
     }
 }
 
-/// __init__() -> Float
+/// __init__(value: float) -> Float
 /// Float stores float value that can be referenced
 ///
 /// Usage::
@@ -661,7 +1316,7 @@ impl RGB {
     }
 }
 
-/// __init__() -> datetime
+/// __init__(value: datetime.date) -> Date
 /// Date picker
 ///
 /// Usage::
@@ -670,7 +1325,7 @@ impl RGB {
 ///     date_picker_button(date)
 #[pyclass]
 struct Date {
-    /// value() -> datetime
+    /// value() -> datetime.date
     #[pyo3(get, set)]
     value: NaiveDate,
 }
@@ -1180,7 +1835,7 @@ unsafe fn run_nested_update_func(ui: &mut egui::Ui, update_fun: Bound<'_, PyAny>
 
 // UI functions
 
-/// heading(text: str) -> None
+/// heading(text: str) -> Response
 ///
 /// Show large text
 ///
@@ -1188,14 +1843,13 @@ unsafe fn run_nested_update_func(ui: &mut egui::Ui, update_fun: Bound<'_, PyAny>
 ///
 ///     heading("hello")
 #[pyfunction]
-unsafe fn heading(text: &str) -> PyResult<()> {
+unsafe fn heading(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.heading(text);
-    Ok(())
+    Ok(Response(ui.heading(text)))
 }
 
-/// monospace(text: str) -> None
+/// monospace(text: str) -> Response
 ///
 /// Show monospace (fixed width) text.
 ///
@@ -1203,14 +1857,13 @@ unsafe fn heading(text: &str) -> PyResult<()> {
 ///
 ///     monospace("hello")
 #[pyfunction]
-unsafe fn monospace(text: &str) -> PyResult<()> {
+unsafe fn monospace(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.monospace(text);
-    Ok(())
+    Ok(Response(ui.monospace(text)))
 }
 
-/// small(text: str) -> None
+/// small(text: str) -> Response
 ///
 /// Show small text.
 ///
@@ -1218,14 +1871,13 @@ unsafe fn monospace(text: &str) -> PyResult<()> {
 ///
 ///     small("hello")
 #[pyfunction]
-unsafe fn small(text: &str) -> PyResult<()> {
+unsafe fn small(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.small(text);
-    Ok(())
+    Ok(Response(ui.small(text)))
 }
 
-/// strong(text: str) -> None
+/// strong(text: str) -> Response
 ///
 /// Show text that stand out a bit (e.g. slightly brighter).
 ///
@@ -1233,14 +1885,13 @@ unsafe fn small(text: &str) -> PyResult<()> {
 ///
 ///     strong("hello")
 #[pyfunction]
-unsafe fn strong(text: &str) -> PyResult<()> {
+unsafe fn strong(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.strong(text);
-    Ok(())
+    Ok(Response(ui.strong(text)))
 }
 
-/// weak(text: str) -> None
+/// weak(text: str) -> Response
 ///
 /// Show text that is weaker (fainter color).
 ///
@@ -1248,14 +1899,13 @@ unsafe fn strong(text: &str) -> PyResult<()> {
 ///
 ///     weak("hello")
 #[pyfunction]
-unsafe fn weak(text: &str) -> PyResult<()> {
+unsafe fn weak(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.weak(text);
-    Ok(())
+    Ok(Response(ui.weak(text)))
 }
 
-/// label(text: str) -> None
+/// label(text: str) -> Response
 ///
 /// Show some text.
 ///
@@ -1263,14 +1913,13 @@ unsafe fn weak(text: &str) -> PyResult<()> {
 ///
 ///     label("some text")
 #[pyfunction]
-unsafe fn label(text: &str) -> PyResult<()> {
+unsafe fn label(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.label(text);
-    Ok(())
+    Ok(Response(ui.label(text)))
 }
 
-/// code(text: str) -> None
+/// code(text: str) -> Response
 ///
 /// Show text as monospace with a gray background.
 ///
@@ -1278,14 +1927,13 @@ unsafe fn label(text: &str) -> PyResult<()> {
 ///
 ///     code("print(42 + 27)")
 #[pyfunction]
-unsafe fn code(text: &str) -> PyResult<()> {
+unsafe fn code(text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.code(text);
-    Ok(())
+    Ok(Response(ui.code(text)))
 }
 
-/// code_editor(text: Str) -> None
+/// code_editor(text: Str) -> Response
 ///
 /// Show singleline text field and update the text
 ///
@@ -1295,14 +1943,13 @@ unsafe fn code(text: &str) -> PyResult<()> {
 ///     # inside update func
 ///     code_editor(text)
 #[pyfunction]
-unsafe fn code_editor(text: &mut Str) -> PyResult<()> {
+unsafe fn code_editor(text: &mut Str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.code_editor(&mut text.value);
-    Ok(())
+    Ok(Response(ui.code_editor(&mut text.value)))
 }
 
-/// text_edit_singleline(text: Str, **kwargs) -> None
+/// text_edit_singleline(text: Str, **kwargs) -> Response
 ///
 /// Show singleline text field and update the text
 ///
@@ -1313,7 +1960,7 @@ unsafe fn code_editor(text: &mut Str) -> PyResult<()> {
 ///     text_edit_singleline(text, hint_text="hint me bro")
 #[pyfunction]
 #[pyo3(signature = (text, **kwargs))]
-unsafe fn text_edit_singleline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()> {
+unsafe fn text_edit_singleline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
     let mut w = egui::TextEdit::singleline(&mut text.value);
@@ -1324,11 +1971,10 @@ unsafe fn text_edit_singleline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>
         }
     }
 
-    ui.add(w);
-    Ok(())
+    Ok(Response(ui.add(w)))
 }
 
-/// text_edit_multiline(text: Str, **kwargs) -> None
+/// text_edit_multiline(text: Str, **kwargs) -> Response
 ///
 /// Show multiline text field and update the text
 ///
@@ -1339,7 +1985,7 @@ unsafe fn text_edit_singleline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>
 ///     text_edit_multiline(text, hint_text="hint")
 #[pyfunction]
 #[pyo3(signature = (text, **kwargs))]
-unsafe fn text_edit_multiline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()> {
+unsafe fn text_edit_multiline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
     let mut w = egui::TextEdit::multiline(&mut text.value);
@@ -1350,8 +1996,7 @@ unsafe fn text_edit_multiline(text: &mut Str, kwargs: Option<&Bound<'_, PyDict>>
         }
     }
 
-    ui.add(w);
-    Ok(())
+    Ok(Response(ui.add(w)))
 }
 
 /// button_clicked(text: str) -> bool
@@ -1369,6 +2014,23 @@ unsafe fn button_clicked(text: &str) -> PyResult<bool> {
     Ok(ui.button(text).clicked())
 }
 
+/// button(text: str) -> Response
+///
+/// Returns button Response
+///
+/// Example::
+///
+///     btn = button("Click me")
+///
+///     if button.clicked("click me"):
+///       print("click me, my friend")
+#[pyfunction]
+unsafe fn button(text: &str) -> PyResult<Response> {
+    let ui = current_ui(&UI)?;
+
+    Ok(Response(ui.button(text)))
+}
+
 /// small_button_clicked(text: str) -> bool
 ///
 /// Returns true if the small button was clicked this frame
@@ -1384,7 +2046,24 @@ unsafe fn small_button_clicked(text: &str) -> PyResult<bool> {
     Ok(ui.small_button(text).clicked())
 }
 
-/// horizontal(update_fun: Callable[[Context], None]) -> None
+/// small_button(text: str) -> Response
+///
+/// Returns button Response
+///
+/// Example::
+///
+///     btn = small_button("Click me")
+///
+///     if button.clicked("click me"):
+///       print("click me, my friend")
+#[pyfunction]
+unsafe fn small_button(text: &str) -> PyResult<Response> {
+    let ui = current_ui(&UI)?;
+
+    Ok(Response(ui.small_button(text)))
+}
+
+/// horizontal(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with horizontal layout. After you have called this, the function registers the contents as any other widget.
 ///
@@ -1399,86 +2078,102 @@ unsafe fn small_button_clicked(text: &str) -> PyResult<bool> {
 ///     
 ///     horizontal(horizontal_update_func)
 #[pyfunction]
-unsafe fn horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .horizontal(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .horizontal(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// horizontal_centered(update_fun: Callable[[Context], None]) -> None
+/// horizontal_centered(update_fun: Callable[[], None]) -> Response
 ///
 /// Like horizontal, but allocates the full vertical height and then centers elements vertically.
 #[pyfunction]
-unsafe fn horizontal_centered(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .horizontal_centered(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn horizontal_centered(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .horizontal_centered(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
-/// horizontal_top(update_fun: Callable[[Context], None]) -> None
+/// horizontal_top(update_fun: Callable[[], None]) -> Response
 ///
 /// Like horizontal, but aligns content with top.
 #[pyfunction]
-unsafe fn horizontal_top(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .horizontal_top(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn horizontal_top(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .horizontal_top(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// horizontal_wrapped(update_fun: Callable[[Context], None]) -> None
+/// horizontal_wrapped(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with horizontal layout that wraps to a new row when it reaches the right edge of the max_size. After you have called this, the function registers the contents as any other widget.
 ///
 /// Elements will be centered on the Y axis, i.e. adjusted up and down to lie in the center of the horizontal layout. The initial height is style.spacing.interact_size.y. Centering is almost always what you want if you are planning to mix widgets or use different types of text.
 #[pyfunction]
-unsafe fn horizontal_wrapped(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .horizontal_wrapped(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn horizontal_wrapped(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .horizontal_wrapped(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// vertical(update_fun: Callable[[Context], None]) -> None
+/// vertical(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with vertical layout. Widgets will be left-justified.
 #[pyfunction]
-unsafe fn vertical(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .vertical(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn vertical(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .vertical(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// vertical_centered(update_fun: Callable[[Context], None]) -> None
+/// vertical_centered(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with vertical layout. Widgets will be horizontally centered.
 #[pyfunction]
-unsafe fn vertical_centered(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .vertical_centered(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn vertical_centered(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .vertical_centered(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// vertical_centered_justified(update_fun: Callable[[Context], None]) -> None
+/// vertical_centered_justified(update_fun: Callable[[], None]) -> Response
 ///
 /// Start a ui with vertical layout. Widgets will be horizontally centered and justified (fill full width).
 #[pyfunction]
-unsafe fn vertical_centered_justified(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .vertical_centered_justified(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn vertical_centered_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .vertical_centered_justified(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// centered_and_justified(update_fun: Callable[[Context], None]) -> None
+/// centered_and_justified(update_fun: Callable[[], None]) -> Response
 ///
 /// This will make the next added widget centered and justified in the available space.
 ///
 /// Only one widget may be added inside update_func!
 #[pyfunction]
-unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .centered_and_justified(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .centered_and_justified(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// collapsing(heading: str, update_fun: Callable[[Context], None]) -> None
+/// collapsing(heading: str, update_fun: Callable[[], None]) -> CollapsingResponse
 ///
 /// A CollapsingHeader that starts out collapsed.
 ///
@@ -1488,12 +2183,17 @@ unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///       heading("hi")
 ///     collapsing("collapsed", update_func)
 #[pyfunction]
-unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?.collapsing(heading, |ui| run_nested_update_func(ui, update_fun));
-    Ok(())
+unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<CollapsingResponse> {
+    let r = current_ui(&UI)?.collapsing(heading, |ui| run_nested_update_func(ui, update_fun));
+
+    Ok(CollapsingResponse{
+        header_response: Response(r.header_response),
+        body_response: r.body_response.map(|v| Response(v)),
+        openness: r.openness,
+    })
 }
 
-/// indent(update_fun: Callable[[Context], None]) -> None
+/// indent(update_fun: Callable[[], None]) -> Response
 ///
 /// Create a child ui which is indented to the right.
 /// Example::
@@ -1502,13 +2202,15 @@ unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()
 ///       heading("I'm indented")
 ///     indent(update_func)
 #[pyfunction]
-unsafe fn indent(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .indent("your mom", |ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn indent(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .indent("your mom", |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// group(update_fun: Callable[[Context], None]) -> None
+/// group(update_fun: Callable[[], None]) -> Response
 ///
 /// Visually groups the contents together.
 ///
@@ -1520,13 +2222,15 @@ unsafe fn indent(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     
 ///     group(update_func)
 #[pyfunction]
-unsafe fn group(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .group(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn group(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .group(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// scroll_area_vertical(update_fun: Callable[[Context], None]) -> None
+/// scroll_area_vertical(update_fun: Callable[[], None]) -> None
 ///
 /// Create a vertical scroll area.
 ///
@@ -1544,7 +2248,7 @@ unsafe fn scroll_area_vertical(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 }
 
 
-/// scroll_area_horizontal(update_fun: Callable[[Context], None]) -> None
+/// scroll_area_horizontal(update_fun: Callable[[], None]) -> None
 ///
 /// Create a horizontal scroll area.
 ///
@@ -1561,7 +2265,7 @@ unsafe fn scroll_area_horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
     egui::ScrollArea::horizontal().show(current_ui(&UI)?, |ui| run_nested_update_func(ui, update_fun)).inner
 }
 
-/// scope(update_fun: Callable[[Context], None]) -> None
+/// scope(update_fun: Callable[[], None]) -> Response
 ///
 /// Create a scoped child ui.
 ///
@@ -1576,13 +2280,15 @@ unsafe fn scroll_area_horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     heading("normal opacity")
 ///     scope(update_func)
 #[pyfunction]
-unsafe fn scope(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .scope(|ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn scope(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .scope(|ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// slider_float(value: Float, min: float, max: float, text: str) -> None
+/// slider_float(value: Float, min: float, max: float, text: str) -> Response
 ///
 /// Control float with a slider.
 ///
@@ -1592,14 +2298,15 @@ unsafe fn scope(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     # inside update_func
 ///     slider_float(data, 0, 50, "slide me")
 #[pyfunction]
-unsafe fn slider_float(value: &mut Float, min: f32, max: f32, text: &str) -> PyResult<()> {
+unsafe fn slider_float(value: &mut Float, min: f32, max: f32, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(egui::Slider::new(&mut value.value, min..=max).text(text));
-    Ok(())
+    Ok(Response(
+        ui.add(egui::Slider::new(&mut value.value, min..=max).text(text))
+    ))
 }
 
-/// slider_int(value: Int, min: int, max: int, text: str) -> None
+/// slider_int(value: Int, min: int, max: int, text: str) -> Response
 ///
 /// Control int with a slider.
 ///
@@ -1609,18 +2316,19 @@ unsafe fn slider_float(value: &mut Float, min: f32, max: f32, text: &str) -> PyR
 ///     # inside update_func
 ///     slider_int(data, 0, 50, "slide me")
 #[pyfunction]
-unsafe fn slider_int(value: &mut Int, min: i32, max: i32, text: &str) -> PyResult<()> {
+unsafe fn slider_int(value: &mut Int, min: i32, max: i32, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(
-        egui::Slider::new(&mut value.value, min..=max)
-            .text(text)
-            .integer(),
-    );
-    Ok(())
+    Ok(Response(
+        ui.add(
+            egui::Slider::new(&mut value.value, min..=max)
+                .text(text)
+                .integer(),
+        )
+    ))
 }
 
-/// drag_float(value: Float, min: float, max: float, speed: float) -> None
+/// drag_float(value: Float, min: float, max: float, speed: float) -> Response
 ///
 /// Control float by dragging the number.
 ///
@@ -1630,18 +2338,19 @@ unsafe fn slider_int(value: &mut Int, min: i32, max: i32, text: &str) -> PyResul
 ///     # inside update_func
 ///     drag_float(data, 0, 50, 1.5)
 #[pyfunction]
-unsafe fn drag_float(value: &mut Float, min: f32, max: f32, speed: f32) -> PyResult<()> {
+unsafe fn drag_float(value: &mut Float, min: f32, max: f32, speed: f32) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(
-        egui::DragValue::new(&mut value.value)
-            .speed(speed)
-            .range(min..=max),
-    );
-    Ok(())
+    Ok(Response(
+        ui.add(
+            egui::DragValue::new(&mut value.value)
+                .speed(speed)
+                .range(min..=max),
+        )
+    ))
 }
 
-/// drag_int(value: Int, min: int, max: int, speed: int) -> None
+/// drag_int(value: Int, min: int, max: int, speed: int) -> Response
 ///
 /// Control int by dragging the number.
 ///
@@ -1651,18 +2360,19 @@ unsafe fn drag_float(value: &mut Float, min: f32, max: f32, speed: f32) -> PyRes
 ///     # inside update_func
 ///     drag_int(data, 0, 50, 1)
 #[pyfunction]
-unsafe fn drag_int(value: &mut Int, min: i32, max: i32, speed: i32) -> PyResult<()> {
+unsafe fn drag_int(value: &mut Int, min: i32, max: i32, speed: i32) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(
-        egui::DragValue::new(&mut value.value)
-            .speed(speed)
-            .range(min..=max),
-    );
-    Ok(())
+    Ok(Response(
+        ui.add(
+            egui::DragValue::new(&mut value.value)
+                .speed(speed)
+                .range(min..=max),
+        )
+    ))
 }
 
-/// hyperlink(url: str) -> None
+/// hyperlink(url: str) -> Response
 ///
 /// A clickable hyperlink
 ///
@@ -1670,14 +2380,13 @@ unsafe fn drag_int(value: &mut Int, min: i32, max: i32, speed: i32) -> PyResult<
 ///
 ///     hyperlink("https://github.com/emilk/egui")
 #[pyfunction]
-unsafe fn hyperlink(url: &str) -> PyResult<()> {
+unsafe fn hyperlink(url: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.hyperlink(url);
-    Ok(())
+    Ok(Response(ui.hyperlink(url)))
 }
 
-/// hyperlink_to(label: str, url: str) -> None
+/// hyperlink_to(label: str, url: str) -> Response
 ///
 /// A clickable hyperlink with label
 ///
@@ -1685,11 +2394,10 @@ unsafe fn hyperlink(url: &str) -> PyResult<()> {
 ///
 ///     hyperlink_to("egui on GitHub", "https://www.github.com/emilk/egui/")
 #[pyfunction]
-unsafe fn hyperlink_to(label: &str, url: &str) -> PyResult<()> {
+unsafe fn hyperlink_to(label: &str, url: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.hyperlink_to(label, url);
-    Ok(())
+    Ok(Response(ui.hyperlink_to(label, url)))
 }
 
 /// link_clicked(label: str) -> bool
@@ -1708,7 +2416,7 @@ unsafe fn link_clicked(label: &str) -> PyResult<bool> {
     Ok(ui.link(label).clicked())
 }
 
-/// checkbox(checked: Bool, text: str) -> None
+/// checkbox(checked: Bool, text: str) -> Response
 ///
 /// Show a checkbox.
 ///
@@ -1718,14 +2426,13 @@ unsafe fn link_clicked(label: &str) -> PyResult<bool> {
 ///     # inside update_func
 ///     checkbox(data, "check me")
 #[pyfunction]
-unsafe fn checkbox(checked: &mut Bool, text: &str) -> PyResult<()> {
+unsafe fn checkbox(checked: &mut Bool, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.checkbox(&mut checked.value, text);
-    Ok(())
+    Ok(Response(ui.checkbox(&mut checked.value, text)))
 }
 
-/// toggle_value(selected: Bool, text: str) -> None
+/// toggle_value(selected: Bool, text: str) -> Response
 ///
 /// Acts like a checkbox, but looks like a selectable label.
 ///
@@ -1735,14 +2442,13 @@ unsafe fn checkbox(checked: &mut Bool, text: &str) -> PyResult<()> {
 ///     # inside update_func
 ///     toggle_value(data, "check me")
 #[pyfunction]
-unsafe fn toggle_value(selected: &mut Bool, text: &str) -> PyResult<()> {
+unsafe fn toggle_value(selected: &mut Bool, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.toggle_value(&mut selected.value, text);
-    Ok(())
+    Ok(Response(ui.toggle_value(&mut selected.value, text)))
 }
 
-/// selectable_label(selected: bool, text: str) -> None
+/// selectable_label(selected: bool, text: str) -> Response
 ///
 /// Show a label which can be selected or not.
 ///
@@ -1750,14 +2456,13 @@ unsafe fn toggle_value(selected: &mut Bool, text: &str) -> PyResult<()> {
 ///
 ///     selectable_label(True, "checked")
 #[pyfunction]
-unsafe fn selectable_label(selected: bool, text: &str) -> PyResult<()> {
+unsafe fn selectable_label(selected: bool, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    let _ = ui.selectable_label(selected, text);
-    Ok(())
+    Ok(Response(ui.selectable_label(selected, text)))
 }
 
-/// radio(selected: bool, text: str) -> None
+/// radio(selected: bool, text: str) -> Response
 ///
 /// Show a RadioButton. Often you want to use radio_value instead.
 ///
@@ -1767,14 +2472,13 @@ unsafe fn selectable_label(selected: bool, text: &str) -> PyResult<()> {
 ///     # inside update_func
 ///     toggle_value(data, "check me")
 #[pyfunction]
-unsafe fn radio(selected: bool, text: &str) -> PyResult<()> {
+unsafe fn radio(selected: bool, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    let _ = ui.radio(selected, text);
-    Ok(())
+    Ok(Response(ui.radio(selected, text)))
 }
 
-/// radio_value(current_value: Int, alternative: int, text: str) -> None
+/// radio_value(current_value: Int, alternative: int, text: str) -> Response
 ///
 /// Show a radio button. It is selected if current_value == selected_value. If clicked, selected_value is assigned to current_value.
 ///
@@ -1790,14 +2494,13 @@ unsafe fn radio(selected: bool, text: &str) -> PyResult<()> {
 ///     radio_value(c, GREEN, "green")
 ///     radio_value(c, BLUE, "blue")
 #[pyfunction]
-unsafe fn radio_value(current_value: &mut Int, alternative: i32, text: &str) -> PyResult<()> {
+unsafe fn radio_value(current_value: &mut Int, alternative: i32, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.radio_value(&mut current_value.value, alternative, text);
-    Ok(())
+    Ok(Response(ui.radio_value(&mut current_value.value, alternative, text)))
 }
 
-/// selectable_value(current_value: Int, alternative: int, text: str) -> None
+/// selectable_value(current_value: Int, alternative: int, text: str) -> Response
 ///
 /// Show selectable text. It is selected if current_value == selected_value. If clicked, selected_value is assigned to current_value.
 ///
@@ -1813,17 +2516,18 @@ unsafe fn radio_value(current_value: &mut Int, alternative: i32, text: &str) -> 
 ///     selectable_value(c, GREEN, "green")
 ///     selectable_value(c, BLUE, "blue")
 #[pyfunction]
-unsafe fn selectable_value(current_value: &mut Int, alternative: i32, text: &str) -> PyResult<()> {
+unsafe fn selectable_value(current_value: &mut Int, alternative: i32, text: &str) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.selectable_value(&mut current_value.value, alternative, text);
-    Ok(())
+    Ok(Response(ui.selectable_value(&mut current_value.value, alternative, text)))
 }
 
-/// combo_box(current_value: Int, alternatives: list[int], names: list[str], label: str) -> None
+/// combo_box(current_value: Int, alternatives: list[int], names: list[str], label: str) -> Response
 ///
 /// Shows a combo box with values defined in "alternatives" and their corresponding names
 /// defined in "names"
+///
+/// Returns Response if the combo box is closed.
 ///
 /// Example::
 ///
@@ -1841,10 +2545,10 @@ unsafe fn combo_box(
     alternatives: Vec<i32>,
     names: Vec<String>,
     label: &str,
-) -> PyResult<()> {
+) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    egui::ComboBox::from_label(label)
+    let r = egui::ComboBox::from_label(label)
         .selected_text(
             names
                 .get(current_value.value.try_into().unwrap_or(0))
@@ -1859,10 +2563,10 @@ unsafe fn combo_box(
                 );
             }
         });
-    Ok(())
+    Ok(Response(r.response))
 }
 
-/// progress(value: float) -> None
+/// progress(value: float) -> Response
 ///
 /// A simple progress bar.
 /// value in the [0, 1] range, where 1 means “completed”.
@@ -1871,14 +2575,13 @@ unsafe fn combo_box(
 ///
 ///     progress(0.5)
 #[pyfunction]
-unsafe fn progress(value: f32) -> PyResult<()> {
+unsafe fn progress(value: f32) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(egui::widgets::ProgressBar::new(value).show_percentage());
-    Ok(())
+    Ok(Response(ui.add(egui::widgets::ProgressBar::new(value).show_percentage())))
 }
 
-/// spinner() -> None
+/// spinner() -> Response
 ///
 /// A spinner widget used to indicate loading.
 ///
@@ -1886,14 +2589,13 @@ unsafe fn progress(value: f32) -> PyResult<()> {
 ///
 ///     spinner()
 #[pyfunction]
-unsafe fn spinner() -> PyResult<()> {
+unsafe fn spinner() -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.spinner();
-    Ok(())
+    Ok(Response(ui.spinner()))
 }
 
-/// color_edit_button_rgb(rgb: RGB) -> None
+/// color_edit_button_rgb(rgb: RGB) -> Response
 ///
 /// Shows a button with the given color. If the user clicks the button, a full color picker is shown.
 ///
@@ -1904,21 +2606,21 @@ unsafe fn spinner() -> PyResult<()> {
 ///     color_edit_button_rgb(color)
 ///     heading(f"r:{color.r} g:{color.g} b:{color.b}")
 #[pyfunction]
-unsafe fn color_edit_button_rgb(rgb: &mut RGB) -> PyResult<()> {
+unsafe fn color_edit_button_rgb(rgb: &mut RGB) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
     let mut tmp: [f32; 3] = [rgb.r, rgb.g, rgb.b];
 
-    ui.color_edit_button_rgb(&mut tmp);
+    let r = ui.color_edit_button_rgb(&mut tmp);
 
     rgb.r = tmp[0];
     rgb.g = tmp[1];
     rgb.b = tmp[2];
 
-    Ok(())
+    Ok(Response(r))
 }
 
-/// image(source: str, **kwargs) -> None
+/// image(source: str, **kwargs) -> Response
 ///
 /// Show an image available at the given uri.
 ///
@@ -1928,7 +2630,7 @@ unsafe fn color_edit_button_rgb(rgb: &mut RGB) -> PyResult<()> {
 ///     image("file://assets/ferris.png", max_height = 50, max_width = 50)
 #[pyfunction]
 #[pyo3(signature = (source, **kwargs))]
-unsafe fn image(source: &str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()> {
+unsafe fn image(source: &str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
     let mut img = egui::Image::new(source);
@@ -1941,8 +2643,7 @@ unsafe fn image(source: &str, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<()
             img = img.max_width(width.cast::<PyInt>()?.extract()?);
         }
     }
-    ui.add(img);
-    Ok(())
+    Ok(Response(ui.add(img)))
 }
 
 /// image_and_text_clicked(source: str, text: str) -> bool
@@ -1960,7 +2661,7 @@ unsafe fn image_and_text_clicked(source: &str, text: &str) -> PyResult<bool> {
     Ok(ui.add(egui::Button::image_and_text(source, text)).clicked())
 }
 
-/// separator() -> None
+/// separator() -> Response
 ///
 /// A visual separator. A horizontal or vertical line on layout.
 ///
@@ -1968,11 +2669,10 @@ unsafe fn image_and_text_clicked(source: &str, text: &str) -> PyResult<bool> {
 ///
 ///     separator()
 #[pyfunction]
-unsafe fn separator() -> PyResult<()> {
+unsafe fn separator() -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.separator();
-    Ok(())
+    Ok(Response(ui.separator()))
 }
 
 /// set_invisible() -> None
@@ -1991,8 +2691,7 @@ unsafe fn separator() -> PyResult<()> {
 unsafe fn set_invisible() -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.set_invisible();
-    Ok(())
+    Ok(ui.set_invisible())
 }
 
 /// disable() -> None
@@ -2012,11 +2711,10 @@ unsafe fn set_invisible() -> PyResult<()> {
 unsafe fn disable() -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.disable();
-    Ok(())
+    Ok(ui.disable())
 }
 
-/// add_enabled(enabled: bool, update_fun: Callable[[Context], None]) -> None
+/// add_enabled(enabled: bool, update_fun: Callable[[], None]) -> Response
 ///
 /// Add a section that is possibly disabled, i.e. greyed out and non-interactive.
 ///
@@ -2027,10 +2725,12 @@ unsafe fn disable() -> PyResult<()> {
 ///     add_enabled(False, lambda: button_clicked("you can't click me"))
 ///     button_clicked("but you can click me")
 #[pyfunction]
-unsafe fn add_enabled(enabled: bool, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .add_enabled_ui(enabled, |ui| run_nested_update_func(ui, update_fun))
-        .inner
+unsafe fn add_enabled(enabled: bool, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .add_enabled_ui(enabled, |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
 /// set_opacity(opacity: float) -> None
@@ -2045,8 +2745,7 @@ unsafe fn add_enabled(enabled: bool, update_fun: Bound<'_, PyAny>) -> PyResult<(
 unsafe fn set_opacity(opacity: f32) -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.set_opacity(opacity);
-    Ok(())
+    Ok(ui.set_opacity(opacity))
 }
 
 /// multiply_opacity(opacity: float) -> None
@@ -2079,7 +2778,7 @@ unsafe fn opacity() -> PyResult<f32> {
     Ok(ui.opacity())
 }
 
-/// date_picker_button(selection: Date) -> None
+/// date_picker_button(selection: Date) -> Response
 ///
 /// Shows a date, and will open a date picker popup when clicked.
 ///
@@ -2089,11 +2788,10 @@ unsafe fn opacity() -> PyResult<f32> {
 ///     # inside update_func
 ///     date_picker_button(date)
 #[pyfunction]
-unsafe fn date_picker_button(selection: &mut Date) -> PyResult<()> {
+unsafe fn date_picker_button(selection: &mut Date) -> PyResult<Response> {
     let ui = current_ui(&UI)?;
 
-    ui.add(egui_extras::DatePickerButton::new(&mut selection.value));
-    Ok(())
+    Ok(Response(ui.add(egui_extras::DatePickerButton::new(&mut selection.value))))
 }
 
 /// add_space(amount: float) -> None
@@ -2109,8 +2807,7 @@ unsafe fn date_picker_button(selection: &mut Date) -> PyResult<()> {
 unsafe fn add_space(amount: f32) -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.add_space(amount);
-    Ok(())
+    Ok(ui.add_space(amount))
 }
 
 
@@ -2128,12 +2825,11 @@ unsafe fn add_space(amount: f32) -> PyResult<()> {
 unsafe fn close_menu() -> PyResult<()> {
     let ui = current_ui(&UI)?;
 
-    ui.close_menu();
-    Ok(())
+    Ok(ui.close_menu())
 }
 
 
-/// menu_button(title: str, update_fun: Callable[[Context], None]) -> None
+/// menu_button(title: str, update_fun: Callable[[], None]) -> Response
 ///
 /// Create a menu button that when clicked will show the given menu.
 /// 
@@ -2143,47 +2839,47 @@ unsafe fn close_menu() -> PyResult<()> {
 ///
 ///     menu_button("Submenu", lambda: button_clicked("submenu button"))
 #[pyfunction]
-unsafe fn menu_button(title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    current_ui(&UI)?
-        .menu_button(title, |ui| run_nested_update_func(ui, update_fun))
-        .inner;
-
-    Ok(())
+unsafe fn menu_button(title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
+    Ok(Response(
+        current_ui(&UI)?
+            .menu_button(title, |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
 
-/// menu_image_button(image_path: str, update_fun: Callable[[Context], None]) -> None
+/// menu_image_button(image_path: str, update_fun: Callable[[], None]) -> Response
 ///
 ///
 /// Example::
 ///
 ///     menu_image_button("https://github.githubassets.com/favicons/favicon.svg", lambda: button_clicked("submenu button"))
 #[pyfunction]
-unsafe fn menu_image_button(image_path: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
+unsafe fn menu_image_button(image_path: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     let icon_data = egui::Image::new(image_path);
 
-    current_ui(&UI)?
-        .menu_image_button(icon_data, |ui| run_nested_update_func(ui, update_fun))
-        .inner;
-
-    Ok(())
+    Ok(Response(
+        current_ui(&UI)?
+            .menu_image_button(icon_data, |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
-/// menu_image_text_button(image_path: str, title: str, update_fun: Callable[[Context], None]) -> None
+/// menu_image_text_button(image_path: str, title: str, update_fun: Callable[[], None]) -> Response
 ///
 ///
 /// Example::
 ///
 ///     menu_image_text_button("https://github.githubassets.com/favicons/favicon.svg", "title", lambda: button_clicked("submenu button"))
 #[pyfunction]
-unsafe fn menu_image_text_button(image_path: &str, title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
+unsafe fn menu_image_text_button(image_path: &str, title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     let icon_data = egui::Image::new(image_path);
 
-    current_ui(&UI)?
-        .menu_image_text_button(icon_data, title, |ui| run_nested_update_func(ui, update_fun))
-        .inner;
-
-    Ok(())
+    Ok(Response(
+        current_ui(&UI)?
+            .menu_image_text_button(icon_data, title, |ui| run_nested_update_func(ui, update_fun))
+            .response
+    ))
 }
 
 
@@ -2419,6 +3115,14 @@ mod pyegui {
     use super::Pos2;
     #[pymodule_export]
     use super::Align;
+    #[pymodule_export]
+    use super::Response;
+    #[pymodule_export]
+    use super::CollapsingResponse;
+    #[pymodule_export]
+    use super::PointerButton;
+    #[pymodule_export]
+    use super::Sense;
 
     #[pymodule_export]
     use super::run_native;
@@ -2445,7 +3149,11 @@ mod pyegui {
     #[pymodule_export]
     use super::button_clicked;
     #[pymodule_export]
+    use super::button;
+    #[pymodule_export]
     use super::small_button_clicked;
+    #[pymodule_export]
+    use super::small_button;
     #[pymodule_export]
     use super::horizontal;
     #[pymodule_export]
