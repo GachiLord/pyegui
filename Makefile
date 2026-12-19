@@ -25,7 +25,7 @@ develop:
 	.venv/bin/maturin develop --generate-stubs
 
 develop-release:
-	.venv/bin/maturin develop --release
+	.venv/bin/maturin develop --release --generate-stubs
 
 venv:
 	python3 -m venv .venv
