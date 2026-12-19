@@ -3,6 +3,12 @@ Response
 
 .. autoclass:: pyegui.PointerButton
 .. autoclass:: pyegui.Sense
+.. autoclass:: pyegui.CollapsingResponse
+.. autoattribute:: pyegui.CollapsingResponse.header_response
+.. autoattribute:: pyegui.CollapsingResponse.body_response
+.. autoattribute:: pyegui.CollapsingResponse.openness
+.. autoattribute:: pyegui.CollapsingResponse.fully_open
+.. autoattribute:: pyegui.CollapsingResponse.fully_closed
 
 .. autoclass:: pyegui.Response
 .. autoattribute:: pyegui.Response.clicked

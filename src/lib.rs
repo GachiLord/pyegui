@@ -604,6 +604,7 @@ impl From<&Sense> for egui::Sense {
 /// A Response lets you know whether a widget is being hovered, clicked or dragged. It also lets you easily show a tooltip on hover.
 /// 
 /// Whenever something gets added to a Ui, a Response object is returned.
+#[derive(Clone)]
 #[pyclass]
 struct Response(egui::Response);
 
@@ -966,7 +967,6 @@ impl Response {
     fn on_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
         unsafe {
             Response(
-                // TODO: check if this perfomant enough
                 self.0.clone().on_hover_ui(|ui| {
                     let _ = run_nested_update_func(ui, update_func);
                 })
@@ -980,7 +980,6 @@ impl Response {
     fn on_disabled_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
         unsafe {
             Response(
-                // TODO: check if this perfomant enough
                 self.0.clone().on_disabled_hover_ui(|ui| {
                     let _ = run_nested_update_func(ui, update_func);
                 })
@@ -994,7 +993,6 @@ impl Response {
     fn on_hover_ui_at_pointer(&self, update_func: Bound<'_, PyAny>) -> Self {
         unsafe {
             Response(
-                // TODO: check if this perfomant enough
                 self.0.clone().on_hover_ui_at_pointer(|ui| {
                     let _ = run_nested_update_func(ui, update_func);
                 })
@@ -1009,7 +1007,6 @@ impl Response {
     /// This can be used to give attention to a widget during a tutorial.
     fn show_tooltip_ui(&self, update_func: Bound<'_, PyAny>) {
         unsafe {
-            // TODO: check if this perfomant enough
             self.0.clone().show_tooltip_ui(|ui| {
                 let _ = run_nested_update_func(ui, update_func);
             })
@@ -1022,7 +1019,6 @@ impl Response {
     /// 
     /// This can be used to give attention to a widget during a tutorial.
     fn show_tooltip_text(&self, text: &str) {
-        // TODO: check if this perfomant enough
         self.0.clone().show_tooltip_text(text)
     }
 
@@ -1137,6 +1133,49 @@ impl Response {
     #[getter]
     fn context_menu_opened(&self) -> bool {
         self.0.context_menu_opened()
+    }
+}
+
+/// The response from collapsing().
+#[pyclass]
+struct CollapsingResponse {
+
+    /// header_response() -> Response
+    ///
+    /// Response of the actual clickable header.
+    #[pyo3(get)]
+    header_response: Response,
+
+    /// body_response() -> Response
+    ///
+    /// None iff collapsed
+    #[pyo3(get)]
+    body_response: Option<Response>,
+
+    /// body_response() -> Response
+    ///
+    /// 0.0 if fully closed, 1.0 if fully open, and something in-between while animating.
+    #[pyo3(get)]
+    openness: f32,
+}
+
+#[pymethods]
+impl CollapsingResponse {
+
+    /// fully_closed() -> bool
+    ///
+    /// Was the collapsing() fully closed (and not being animated)?
+    #[getter]
+    fn fully_closed(&self) -> bool {
+        self.openness <= 0.0
+    }
+
+    /// fully_open() -> bool
+    ///
+    /// Was the collapsing() fully open (and not being animated)?
+    #[getter]
+    fn fully_open(&self) -> bool {
+        self.openness >= 1.0
     }
 }
 
@@ -2134,7 +2173,7 @@ unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Respo
     ))
 }
 
-/// collapsing(heading: str, update_fun: Callable[[], None]) -> None
+/// collapsing(heading: str, update_fun: Callable[[], None]) -> CollapsingResponse
 ///
 /// A CollapsingHeader that starts out collapsed.
 ///
@@ -2144,10 +2183,14 @@ unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Respo
 ///       heading("hi")
 ///     collapsing("collapsed", update_func)
 #[pyfunction]
-unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<()> {
-    // TODO add collapsing response class
-    current_ui(&UI)?.collapsing(heading, |ui| run_nested_update_func(ui, update_fun));
-    Ok(())
+unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<CollapsingResponse> {
+    let r = current_ui(&UI)?.collapsing(heading, |ui| run_nested_update_func(ui, update_fun));
+
+    Ok(CollapsingResponse{
+        header_response: Response(r.header_response),
+        body_response: r.body_response.map(|v| Response(v)),
+        openness: r.openness,
+    })
 }
 
 /// indent(update_fun: Callable[[], None]) -> Response
@@ -3074,6 +3117,8 @@ mod pyegui {
     use super::Align;
     #[pymodule_export]
     use super::Response;
+    #[pymodule_export]
+    use super::CollapsingResponse;
     #[pymodule_export]
     use super::PointerButton;
     #[pymodule_export]
