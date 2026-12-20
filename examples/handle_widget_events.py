@@ -1,9 +1,9 @@
 from pyegui import *
 
-is_showing_menu = Bool(False)
-learning_status = Str("Idle")
+is_showing_menu: Bool = Bool(False)
+learning_status: Str = Str("Idle")
 
-def menu():
+def menu() -> None:
     heading("Menu")
     label("This is a submenu which can be closed by clicking 'close' button")
     label("The menu can contain any widget for example:")
@@ -13,12 +13,12 @@ def menu():
     if button("close").clicked:
         is_showing_menu.value = False
 
-def learn_more():
+def learn_more() -> None:
     label("This is an example of how to use Response class")
 
-def update_func(ctx):
-  title = heading("Hello, World!")
-  btn = button("Hover me")
+def update_func(ctx: Context) -> None:
+  title: "Response" = heading("Hello, World!")
+  btn: "Response" = button("Hover me")
 
   btn.on_hover_text("Double click to open submenu")
 
@@ -31,7 +31,7 @@ def update_func(ctx):
   # learn more
   separator()
   label(f"Status: {learning_status.value}")
-  faq = collapsing("Learn more", learn_more)
+  faq: "CollapsingResponse" = collapsing("Learn more", learn_more)
 
   faq.header_response.on_hover_text("Click to learn more")
 
@@ -46,4 +46,3 @@ def update_func(ctx):
 
 if __name__ == "__main__":
   run_native("Hello World App", update_func)
-

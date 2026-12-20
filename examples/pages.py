@@ -1,13 +1,13 @@
 from pyegui import *
 import logging
 
-PAGE_1 = 1
-PAGE_2 = 2
-PAGE_3 = 3
+PAGE_1: int = 1
+PAGE_2: int = 2
+PAGE_3: int = 3
 
-page = Int(PAGE_1)
+page: Int = Int(PAGE_1)
 
-def update_func(ctx):
+def update_func(ctx: Context) -> None:
   label("You can emulate pages in your app by using some variable and a few conditions")
   label(f"For example, this app has 3 pages. Current page is {page.value}")
 

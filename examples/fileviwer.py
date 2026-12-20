@@ -5,7 +5,7 @@ from pathlib import Path
 
 from pyegui import *
 
-HOME = Path.home()
+HOME: Path = Path.home()
 
 @dataclass
 class AppState:
@@ -17,20 +17,20 @@ class AppState:
         self.pwd_contents = None
 
 
-APP_STATE = AppState()
+APP_STATE: AppState = AppState()
 
 
 # Source - https://stackoverflow.com/a/1094933
 # Posted by Sridhar Ratnakumar, modified by community. See post 'Timeline' for change history
 # Retrieved 2026-08-15, License - CC BY-SA 4.0
-def sizeof_fmt(num, suffix="B"):
+def sizeof_fmt(num: float, suffix: str = "B") -> str:
     for unit in ("", "Ki", "Mi", "Gi", "Ti", "Pi", "Ei", "Zi"):
         if abs(num) < 1024.0:
             return f"{num:3.1f}{unit}{suffix}"
         num /= 1024.0
     return f"{num:.1f}Yi{suffix}"
 
-def files_view():
+def files_view() -> None:
     # list files if needed
     if APP_STATE.pwd_contents is None:
         APP_STATE.pwd_contents = list(scandir(APP_STATE.pwd))
@@ -39,13 +39,12 @@ def files_view():
         for entry in APP_STATE.pwd_contents:
             try:
                 metadata = stat(entry)
-
-                size_text = sizeof_fmt(metadata.st_size)
+                size_text: str = sizeof_fmt(metadata.st_size)
             except FileNotFoundError as e:
                 size_text = "Unknown"
                 print(e)
 
-            entry_text = f"{entry.name}"
+            entry_text: str = f"{entry.name}"
 
             with Layout(LayoutType.Horizontal):
                 with Group():
@@ -57,17 +56,17 @@ def files_view():
                 with Group():
                     label(size_text)
 
-def control_panel():
+def control_panel() -> None:
     with Layout(LayoutType.Horizontal):
-        parts = APP_STATE.pwd.parts
+        parts: tuple[str, ...] = APP_STATE.pwd.parts
 
         for (i, part) in enumerate(parts):
             with Group():
                 if link_clicked(part):
-                    p = reduce(lambda acc, x: acc / x, parts[:i + 1], Path(parts[0]))
+                    p: Path = reduce(lambda acc, x: acc / x, parts[:i + 1], Path(parts[0]))
                     APP_STATE.set_pwd(p)
 
-def main_view(ctx: Context):
+def main_view(ctx: Context) -> None:
     control_panel()
     scroll_area_vertical(files_view)
 

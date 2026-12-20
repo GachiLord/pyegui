@@ -36,6 +36,15 @@ class TypeCheckTests(unittest.TestCase):
                     target,
                 )
 
+    def test_mypy_strict(self) -> None:
+        for target in TARGETS:
+            with self.subTest(target=target):
+                self.run_checker(
+                    "mypy",
+                    ["-m", "mypy", "--no-incremental", "--strict"],
+                    target,
+                )
+
     def test_ty(self) -> None:
         for target in TARGETS:
             with self.subTest(target=target):

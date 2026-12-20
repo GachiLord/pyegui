@@ -1,6 +1,6 @@
 from pyegui import *
 
-def update_func(ctx):
+def update_func(ctx: Context) -> None:
   heading("Hello, World!")
 
   if button("Click").clicked:

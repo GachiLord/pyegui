@@ -1,21 +1,21 @@
 import datetime
 from pyegui import *
 
-RED = 0                       
-GREEN = 1
-BLUE = 2
+RED: int = 0                       
+GREEN: int = 1
+BLUE: int = 2
 
-text_singline = Str("")
-text_multiline = Str("")
-checkbox_value = Bool(False)
-color = Int(RED)
-color_rgb = RGB(69, 69, 69)
-date = Date(datetime.datetime.now())
-is_visible = Bool(True)
-is_interactive = Bool(True)
-opacity_value = Float(1)
+text_singline: Str = Str("")
+text_multiline: Str = Str("")
+checkbox_value: Bool = Bool(False)
+color: Int = Int(RED)
+color_rgb: RGB = RGB(69, 69, 69)
+date: Date = Date(datetime.datetime.now())
+is_visible: Bool = Bool(True)
+is_interactive: Bool = Bool(True)
+opacity_value: Float = Float(1)
 
-def update_func(ctx):
+def update_func(ctx: Context) -> None:
   label("Welcome to the widget gallery!")
 
   hyperlink_to("pyegui on GitHub", "https://github.com/GachiLord/pyegui")
@@ -84,4 +84,3 @@ def update_func(ctx):
 
 if __name__ == "__main__":
   run_native("Widget Gallery", update_func, inner_height=900, inner_width=500)
-
