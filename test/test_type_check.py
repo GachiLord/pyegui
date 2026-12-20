@@ -53,3 +53,13 @@ class TypeCheckTests(unittest.TestCase):
                     ["-m", "ty", "check", "--python", sys.executable],
                     target,
                 )
+
+    def test_ty_error_on_warning(self) -> None:
+        for target in TARGETS:
+            with self.subTest(target=target):
+                self.run_checker(
+                    "ty",
+                    ["-m", "ty", "check", "--error-on-warning", "--python", sys.executable],
+                    target,
+                )
+
