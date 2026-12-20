@@ -17,6 +17,10 @@ python:
 debug:
 	.venv/bin/python debug.py
 
+.PHONY: test
+test:
+	.venv/bin/python -m test
+
 doc: develop
 	.venv/bin/sphinx-apidoc ./docs/ -o ./docs/_build
 	.venv/bin/sphinx-build -v ./docs/ ./docs/_build
@@ -29,6 +33,8 @@ develop-release:
 
 venv:
 	python3 -m venv .venv
+	.venv/bin/pip install mypy>=2.5
+	.venv/bin/pip install ty>=1.5
 	.venv/bin/pip install maturin
 	.venv/bin/pip install sphinx sphinx-rtd-theme
 

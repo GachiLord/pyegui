@@ -1,0 +1,46 @@
+from __future__ import annotations
+
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+TARGETS = ("examples", "guides", "type_check_tests")
+
+
+class TypeCheckTests(unittest.TestCase):
+    def run_checker(self, checker: str, args: list[str], target: str) -> None:
+        result = subprocess.run(
+            [sys.executable, *args, target],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(
+            result.returncode,
+            0,
+            f"{checker} found issues in the {target} folder.\n"
+            f"stdout:\n{result.stdout}\n"
+            f"stderr:\n{result.stderr}",
+        )
+
+    def test_mypy(self) -> None:
+        for target in TARGETS:
+            with self.subTest(target=target):
+                self.run_checker(
+                    "mypy",
+                    ["-m", "mypy", "--no-incremental"],
+                    target,
+                )
+
+    def test_ty(self) -> None:
+        for target in TARGETS:
+            with self.subTest(target=target):
+                self.run_checker(
+                    "ty",
+                    ["-m", "ty", "check", "--python", sys.executable],
+                    target,
+                )

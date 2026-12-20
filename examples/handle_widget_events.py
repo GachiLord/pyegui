@@ -35,7 +35,11 @@ def update_func(ctx):
 
   faq.header_response.on_hover_text("Click to learn more")
 
-  if faq.fully_open and faq.body_response.contains_pointer:
+  if (
+      faq.fully_open
+      and faq.body_response is not None
+      and faq.body_response.contains_pointer
+  ):
     learning_status.value = "Learning"
   else:
     learning_status.value = "Idle"

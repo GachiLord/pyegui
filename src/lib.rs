@@ -33,7 +33,7 @@ static UI_CALL_OUTSIDE_UPDATE_FUNC: &'static str = "UI functions should be calle
 #[repr(i32)]
 pub enum CursorIcon {
     Default,
-    None,
+    NoCursor,
     ContextMenu,
     Help,
     PointingHand,
@@ -73,7 +73,7 @@ impl From<&CursorIcon> for egui::CursorIcon {
     fn from(cursor: &CursorIcon) -> Self {
         match cursor {
             CursorIcon::Default => Self::Default,
-            CursorIcon::None => Self::None,
+            CursorIcon::NoCursor => Self::None,
             CursorIcon::ContextMenu => Self::ContextMenu,
             CursorIcon::Help => Self::Help,
             CursorIcon::PointingHand => Self::PointingHand,

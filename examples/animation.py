@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 factor = 1
 indent_value = 0
 
-def update_func(ctx):
+def update_func(ctx: Context):
     global indent_value, factor
     indent_value += 1 * factor
 

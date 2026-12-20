@@ -10,9 +10,9 @@ HOME = Path.home()
 @dataclass
 class AppState:
     pwd: Path = HOME
-    pwd_contents: [DirEntry] = None
+    pwd_contents: list[DirEntry[str]] | None = None
 
-    def set_pwd(self, entry):
+    def set_pwd(self, entry: Path) -> None:
         self.pwd = entry
         self.pwd_contents = None
 
@@ -67,7 +67,7 @@ def control_panel():
                     p = reduce(lambda acc, x: acc / x, parts[:i + 1], Path(parts[0]))
                     APP_STATE.set_pwd(p)
 
-def main_view(ctx):
+def main_view(ctx: Context):
     control_panel()
     scroll_area_vertical(files_view)
 
