@@ -2913,7 +2913,7 @@ unsafe fn menu_image_text_button(image_path: &str, title: &str, update_fun: Boun
 ///
 ///     scroll_to_cursor()
 #[pyfunction]
-#[pyo3(signature = (align: "Align" = None))]
+#[pyo3(signature = (align: "Align|None" = None))]
 unsafe fn scroll_to_cursor(align: Option<&Align>) -> PyResult<()> {
     match align {
         Some(a) => {
