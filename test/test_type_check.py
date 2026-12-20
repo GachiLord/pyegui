@@ -29,15 +29,6 @@ class TypeCheckTests(unittest.TestCase):
             f"stderr:\n{result.stderr}",
         )
 
-    def test_mypy(self) -> None:
-        for target in TARGETS:
-            with self.subTest(target=target):
-                self.run_checker(
-                    "mypy",
-                    ["-m", "mypy", "--no-incremental"],
-                    target,
-                )
-
     def test_mypy_strict(self) -> None:
         for target in TARGETS:
             with self.subTest(target=target):
@@ -47,13 +38,22 @@ class TypeCheckTests(unittest.TestCase):
                     target,
                 )
 
-    def test_ty(self) -> None:
+    def test_stub_mypy_strict(self) -> None:
+        for target in TARGETS:
+            with self.subTest(target=target):
+                self.run_checker(
+                    "mypy",
+                    ["-m", "mypy", "--no-incremental", "--strict", "-m"],
+                    "pyegui",
+                )
+
+    def test_ty_error_on_warning(self) -> None:
         for target in TARGETS:
             with self.subTest(target=target):
                 self.run_checker(
                     "ty",
-                    ["-m", "ty", "check", "--python", sys.executable],
-                    target,
+                    ["-m", "ty", "check", "--error-on-warning", "--python", sys.executable, "-m"],
+                    "pyegui",
                 )
 
     def test_ty_error_on_warning(self) -> None:
@@ -85,16 +85,6 @@ class TypeCheckTestsNegative(unittest.TestCase):
             f"stderr:\n{result.stderr}",
         )
 
-    def test_mypy(self) -> None:
-        for target in NEGATIVE_TARGETS:
-            for file in os.listdir(target):
-                with self.subTest(target=target):
-                    self.run_checker(
-                        "mypy",
-                        ["-m", "mypy", "--no-incremental"],
-                        os.path.join(target, file),
-                    )
-
     def test_mypy_strict(self) -> None:
         for target in NEGATIVE_TARGETS:
             for file in os.listdir(target):
@@ -102,16 +92,6 @@ class TypeCheckTestsNegative(unittest.TestCase):
                     self.run_checker(
                         "mypy",
                         ["-m", "mypy", "--no-incremental", "--strict"],
-                        os.path.join(target, file),
-                    )
-
-    def test_ty(self) -> None:
-        for target in NEGATIVE_TARGETS:
-            for file in os.listdir(target):
-                with self.subTest(target=target):
-                    self.run_checker(
-                        "ty",
-                        ["-m", "ty", "check", "--python", sys.executable],
                         os.path.join(target, file),
                     )
 

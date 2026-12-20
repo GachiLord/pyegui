@@ -3307,5 +3307,4 @@ mod pyegui {
     use super::shrink_width_to_current;
     #[pymodule_export]
     use super::contains_pointer;
-
 }
