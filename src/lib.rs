@@ -964,6 +964,7 @@ impl Response {
     /// If you call this multiple times the tooltips will stack underneath the previous ones.
     /// 
     /// The widget can contain interactive widgets, such as buttons and links. If so, it will stay open as the user moves their pointer over it. By default, the text of a tooltip is NOT selectable (i.e. interactive)
+    #[pyo3(signature = (update_func: "Callable[[], None]"))]
     fn on_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
         unsafe {
             Response(
@@ -977,6 +978,7 @@ impl Response {
     /// on_disabled_hover_ui(update_func: Callable[[], None]) -> Response
     ///
     /// Show this UI when hovering if the widget is disabled.
+    #[pyo3(signature = (update_func: "Callable[[], None]"))]
     fn on_disabled_hover_ui(&self, update_func: Bound<'_, PyAny>) -> Self {
         unsafe {
             Response(
@@ -990,6 +992,7 @@ impl Response {
     /// on_hover_ui_at_pointer(update_func: Callable[[], None]) -> Response
     ///
     /// Like on_hover_ui, but show the ui next to cursor.
+    #[pyo3(signature = (update_func: "Callable[[], None]"))]
     fn on_hover_ui_at_pointer(&self, update_func: Bound<'_, PyAny>) -> Self {
         unsafe {
             Response(
@@ -1005,6 +1008,7 @@ impl Response {
     /// Always show this tooltip, even if disabled and the user isn’t hovering it.
     /// 
     /// This can be used to give attention to a widget during a tutorial.
+    #[pyo3(signature = (update_func: "Callable[[], None]"))]
     fn show_tooltip_ui(&self, update_func: Bound<'_, PyAny>) {
         unsafe {
             self.0.clone().show_tooltip_ui(|ui| {
@@ -1117,6 +1121,7 @@ impl Response {
     /// Response to secondary clicks (right-clicks) by showing the given menu.
     /// 
     /// Make sure the widget senses clicks
+    #[pyo3(signature = (update_func: "Callable[[], None]"))]
     fn context_menu(&self, update_func: Bound<'_, PyAny>) -> Option<Self> {
         unsafe {
             self.0.clone().context_menu(|ui| {
@@ -1146,13 +1151,13 @@ struct CollapsingResponse {
     #[pyo3(get)]
     header_response: Response,
 
-    /// body_response() -> Response
+    /// body_response() -> Optional<Response>
     ///
     /// None iff collapsed
     #[pyo3(get)]
     body_response: Option<Response>,
 
-    /// body_response() -> Response
+    /// openness() -> float
     ///
     /// 0.0 if fully closed, 1.0 if fully open, and something in-between while animating.
     #[pyo3(get)]
@@ -2078,6 +2083,7 @@ unsafe fn small_button(text: &str) -> PyResult<Response> {
 ///     
 ///     horizontal(horizontal_update_func)
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2090,6 +2096,7 @@ unsafe fn horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
 ///
 /// Like horizontal, but allocates the full vertical height and then centers elements vertically.
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn horizontal_centered(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2101,6 +2108,7 @@ unsafe fn horizontal_centered(update_fun: Bound<'_, PyAny>) -> PyResult<Response
 ///
 /// Like horizontal, but aligns content with top.
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn horizontal_top(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2115,6 +2123,7 @@ unsafe fn horizontal_top(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
 ///
 /// Elements will be centered on the Y axis, i.e. adjusted up and down to lie in the center of the horizontal layout. The initial height is style.spacing.interact_size.y. Centering is almost always what you want if you are planning to mix widgets or use different types of text.
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn horizontal_wrapped(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2127,6 +2136,7 @@ unsafe fn horizontal_wrapped(update_fun: Bound<'_, PyAny>) -> PyResult<Response>
 ///
 /// Start a ui with vertical layout. Widgets will be left-justified.
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn vertical(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2139,6 +2149,7 @@ unsafe fn vertical(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
 ///
 /// Start a ui with vertical layout. Widgets will be horizontally centered.
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn vertical_centered(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2151,6 +2162,7 @@ unsafe fn vertical_centered(update_fun: Bound<'_, PyAny>) -> PyResult<Response> 
 ///
 /// Start a ui with vertical layout. Widgets will be horizontally centered and justified (fill full width).
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn vertical_centered_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2165,6 +2177,7 @@ unsafe fn vertical_centered_justified(update_fun: Bound<'_, PyAny>) -> PyResult<
 ///
 /// Only one widget may be added inside update_func!
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2183,6 +2196,7 @@ unsafe fn centered_and_justified(update_fun: Bound<'_, PyAny>) -> PyResult<Respo
 ///       heading("hi")
 ///     collapsing("collapsed", update_func)
 #[pyfunction]
+#[pyo3(signature = (heading, update_fun: "Callable[[], None]"))]
 unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<CollapsingResponse> {
     let r = current_ui(&UI)?.collapsing(heading, |ui| run_nested_update_func(ui, update_fun));
 
@@ -2202,6 +2216,7 @@ unsafe fn collapsing(heading: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Co
 ///       heading("I'm indented")
 ///     indent(update_func)
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn indent(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2222,6 +2237,7 @@ unsafe fn indent(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
 ///     
 ///     group(update_func)
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn group(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2243,6 +2259,7 @@ unsafe fn group(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
 ///     
 ///     scroll_area_vertical(update_func)
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn scroll_area_vertical(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
     egui::ScrollArea::vertical().show(current_ui(&UI)?, |ui| run_nested_update_func(ui, update_fun)).inner
 }
@@ -2261,6 +2278,7 @@ unsafe fn scroll_area_vertical(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     
 ///     scroll_area_horizontal(update_func)
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn scroll_area_horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
     egui::ScrollArea::horizontal().show(current_ui(&UI)?, |ui| run_nested_update_func(ui, update_fun)).inner
 }
@@ -2280,6 +2298,7 @@ unsafe fn scroll_area_horizontal(update_fun: Bound<'_, PyAny>) -> PyResult<()> {
 ///     heading("normal opacity")
 ///     scope(update_func)
 #[pyfunction]
+#[pyo3(signature = (update_fun: "Callable[[], None]"))]
 unsafe fn scope(update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2725,6 +2744,7 @@ unsafe fn disable() -> PyResult<()> {
 ///     add_enabled(False, lambda: button_clicked("you can't click me"))
 ///     button_clicked("but you can click me")
 #[pyfunction]
+#[pyo3(signature = (enabled, update_fun: "Callable[[], None]"))]
 unsafe fn add_enabled(enabled: bool, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2839,6 +2859,7 @@ unsafe fn close_menu() -> PyResult<()> {
 ///
 ///     menu_button("Submenu", lambda: button_clicked("submenu button"))
 #[pyfunction]
+#[pyo3(signature = (title, update_fun: "Callable[[], None]"))]
 unsafe fn menu_button(title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     Ok(Response(
         current_ui(&UI)?
@@ -2855,6 +2876,7 @@ unsafe fn menu_button(title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Res
 ///
 ///     menu_image_button("https://github.githubassets.com/favicons/favicon.svg", lambda: button_clicked("submenu button"))
 #[pyfunction]
+#[pyo3(signature = (image_path, update_fun: "Callable[[], None]"))]
 unsafe fn menu_image_button(image_path: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     let icon_data = egui::Image::new(image_path);
 
@@ -2872,6 +2894,7 @@ unsafe fn menu_image_button(image_path: &str, update_fun: Bound<'_, PyAny>) -> P
 ///
 ///     menu_image_text_button("https://github.githubassets.com/favicons/favicon.svg", "title", lambda: button_clicked("submenu button"))
 #[pyfunction]
+#[pyo3(signature = (image_path, title, update_fun: "Callable[[], None]"))]
 unsafe fn menu_image_text_button(image_path: &str, title: &str, update_fun: Bound<'_, PyAny>) -> PyResult<Response> {
     let icon_data = egui::Image::new(image_path);
 

@@ -18,7 +18,7 @@ debug:
 	.venv/bin/python debug.py
 
 .PHONY: test
-test:
+test: develop
 	.venv/bin/python -m test
 
 doc: develop
