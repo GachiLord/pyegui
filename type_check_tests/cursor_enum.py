@@ -1,0 +1,37 @@
+import pyegui
+
+_ = pyegui.CursorIcon.Default
+_ = pyegui.CursorIcon.NoCursor
+_ = pyegui.CursorIcon.ContextMenu
+_ = pyegui.CursorIcon.Help
+_ = pyegui.CursorIcon.PointingHand
+_ = pyegui.CursorIcon.Progress
+_ = pyegui.CursorIcon.Wait
+_ = pyegui.CursorIcon.Cell
+_ = pyegui.CursorIcon.Crosshair
+_ = pyegui.CursorIcon.Text
+_ = pyegui.CursorIcon.VerticalText
+_ = pyegui.CursorIcon.Alias
+_ = pyegui.CursorIcon.Copy
+_ = pyegui.CursorIcon.Move
+_ = pyegui.CursorIcon.NoDrop
+_ = pyegui.CursorIcon.NotAllowed
+_ = pyegui.CursorIcon.Grab
+_ = pyegui.CursorIcon.Grabbing
+_ = pyegui.CursorIcon.AllScroll
+_ = pyegui.CursorIcon.ResizeHorizontal
+_ = pyegui.CursorIcon.ResizeNeSw
+_ = pyegui.CursorIcon.ResizeNwSe
+_ = pyegui.CursorIcon.ResizeVertical
+_ = pyegui.CursorIcon.ResizeEast
+_ = pyegui.CursorIcon.ResizeSouthEast
+_ = pyegui.CursorIcon.ResizeSouth
+_ = pyegui.CursorIcon.ResizeSouthWest
+_ = pyegui.CursorIcon.ResizeWest
+_ = pyegui.CursorIcon.ResizeNorthWest
+_ = pyegui.CursorIcon.ResizeNorth
+_ = pyegui.CursorIcon.ResizeNorthEast
+_ = pyegui.CursorIcon.ResizeColumn
+_ = pyegui.CursorIcon.ResizeRow
+_ = pyegui.CursorIcon.ZoomIn
+_ = pyegui.CursorIcon.ZoomOut

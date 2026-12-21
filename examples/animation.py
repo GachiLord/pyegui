@@ -1,10 +1,10 @@
 from pyegui import *
 from datetime import datetime, timedelta
 
-factor = 1
-indent_value = 0
+factor: int = 1
+indent_value: int = 0
 
-def update_func(ctx):
+def update_func(ctx: Context) -> None:
     global indent_value, factor
     indent_value += 1 * factor
 
@@ -20,4 +20,3 @@ def update_func(ctx):
 
 if __name__ == "__main__":
   run_native("Hello World App", update_func)
-
