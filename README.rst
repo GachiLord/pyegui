@@ -201,8 +201,12 @@ How to build
 
   # init venv
   make venv
-  # build the library
+  # build
   make develop
+  # test
+  make test
+  # generate documentation
+  make doc
   # run script with installed pyegui
   .venv/bin/python examples/hello_world.py
 
