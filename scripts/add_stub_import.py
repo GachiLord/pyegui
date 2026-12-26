@@ -12,6 +12,7 @@ python = os.environ.get("PYTHON", ".venv/bin/python3")
 stub = os.environ.get("STUB")
 
 if stub is None:
+    print("$STUB is None, getting via python")
     stub = subprocess.check_output(
         [python, "-c", "import pyegui; print(pyegui.__file__ + 'i')"],
         text=True,
@@ -20,7 +21,7 @@ if stub is None:
 
 print(f"Adding import to stub in {stub}")
 
-if is_zipfile(stub) or ".whl" in stub:
+if is_zipfile(stub):
     path = stub
     wheel_file = open(path, "rb+")
     wheel_data = wheel_file.read()
