@@ -122,7 +122,9 @@ jobs:
       - name: Add stub imports
         run: |
           ls ./dist
-          STUB="$(find dist -maxdepth 1 -name '*.whl' -print -quit)" scripts/add_stub_import.py
+          $stub = Get-ChildItem ./dist -Filter *.whl | Select-Object -First 1
+          $env:STUB = $stub.FullName
+          python ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
