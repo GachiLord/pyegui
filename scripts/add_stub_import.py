@@ -3,7 +3,7 @@ import os
 import subprocess
 from io import BytesIO
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZipFile, is_zipfile
 
 stub_intro = b"""
 from typing import Callable
@@ -20,8 +20,8 @@ if stub is None:
 
 print(f"Adding import to stub in {stub}")
 
-if ".whl" in stub:
-    path = stub.split(".whl", 1)[0] + ".whl"
+if is_zipfile(stub):
+    path = stub
     wheel_file = open(path, "rb+")
     wheel_data = wheel_file.read()
 
