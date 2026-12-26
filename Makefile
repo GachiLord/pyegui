@@ -1,11 +1,10 @@
 PYTHON := .venv/bin/python3
+MATURIN := .venv/bin/maturin
 
 build:
 	rm -rf target/wheels/*
-	.venv/bin/maturin build --release --target x86_64-pc-windows-gnu
-	docker run --rm -v $(PWD):/io ghcr.io/pyo3/maturin build --release --sdist
-build-manylinux:
-	docker run --entrypoint cargo --rm -v $(PWD):/io ghcr.io/pyo3/maturin build --release 
+	$(MATURIN) build --release --generate-stubs
+	STUB="$$(find target/wheels -maxdepth 1 -name '*.whl' -print -quit)" $(PYTHON) scripts/add_stub_import.py
 
 upload:
 	$(PYTHON) -m twine upload --verbose target/wheels/*
@@ -29,9 +28,9 @@ doc: develop
 
 develop:
 	# build package
-	.venv/bin/maturin develop --generate-stubs
+	$(MATURIN) develop --generate-stubs
 	# prepend the import to the generated stub
-	sh scripts/add_stub_import.sh
+	$(PYTHON) scripts/add_stub_import.py
 
 develop-release:
 	.venv/bin/maturin develop --release --generate-stubs

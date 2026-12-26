@@ -48,6 +48,10 @@ jobs:
           args: --release --generate-stubs --out dist --find-interpreter
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
           manylinux: auto
+      - name: Add stub imports
+        env:
+          STUB: ./dist/wheels-musllinux-${{ matrix.platform.target }}.whl/__init__.pyi
+        run: ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
@@ -84,6 +88,10 @@ jobs:
           args: --release --generate-stubs --out dist --find-interpreter
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
           manylinux: musllinux_1_2
+      - name: Add stub imports
+        env:
+          STUB: ./dist/wheels-musllinux-${{ matrix.platform.target }}.whl/__init__.pyi
+        run: ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
@@ -111,6 +119,10 @@ jobs:
           target: ${{ matrix.platform.target }}
           args: --release --generate-stubs --out dist --find-interpreter
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - name: Add stub imports
+        env:
+          STUB: ./dist/wheels-musllinux-${{ matrix.platform.target }}.whl/__init__.pyi
+        run: ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
@@ -137,6 +149,10 @@ jobs:
           target: ${{ matrix.platform.target }}
           args: --release --generate-stubs --out dist --find-interpreter
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
+      - name: Add stub imports
+        env:
+          STUB: ./dist/wheels-musllinux-${{ matrix.platform.target }}.whl/__init__.pyi
+        run: ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
