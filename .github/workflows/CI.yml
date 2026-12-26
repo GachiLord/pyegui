@@ -50,8 +50,10 @@ jobs:
           manylinux: auto
       - name: Add stub imports
         env:
-          STUB: ./dist/wheels-musllinux-${{ matrix.platform.target }}
-        run: ./scripts/add_stub_import.py
+          STUB: ./dist/wheels-linux-${{ matrix.platform.target }}
+        run: |
+          ls ./dist
+          ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
@@ -91,7 +93,9 @@ jobs:
       - name: Add stub imports
         env:
           STUB: ./dist/wheels-musllinux-${{ matrix.platform.target }}
-        run: ./scripts/add_stub_import.py
+        run: |
+          ls ./dist
+          ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
@@ -121,8 +125,10 @@ jobs:
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - name: Add stub imports
         env:
-          STUB: ./dist/wheels-musllinux-${{ matrix.platform.target }}
-        run: ./scripts/add_stub_import.py
+          STUB: ./dist/wheels-windows-${{ matrix.platform.target }}
+        run: |
+          ls ./dist
+          ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
@@ -151,8 +157,10 @@ jobs:
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
       - name: Add stub imports
         env:
-          STUB: ./dist/wheels-musllinux-${{ matrix.platform.target }}
-        run: ./scripts/add_stub_import.py
+          STUB: ./dist/wheels-macos-${{ matrix.platform.target }}
+        run: |
+          ls ./dist
+          ./scripts/add_stub_import.py
       - name: Upload wheels
         uses: actions/upload-artifact@v4
         with:
