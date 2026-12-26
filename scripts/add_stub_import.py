@@ -20,7 +20,7 @@ if stub is None:
 
 print(f"Adding import to stub in {stub}")
 
-if is_zipfile(stub):
+if is_zipfile(stub) or ".whl" in stub:
     path = stub
     wheel_file = open(path, "rb+")
     wheel_data = wheel_file.read()
