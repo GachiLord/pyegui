@@ -200,13 +200,21 @@ jobs:
       - name: Publish package distributions to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
 
+  # don't run on pre-release commits
   build_docs:
-    # don't run on pre-release commits
-    if: ${{ !contains(github.event.head_commit.message, 'rc') }}
     runs-on: ubuntu-latest
     needs: release
     steps:
       - uses: actions/checkout@v6
+      - name: Set env
+        run: echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
+      - name: Stop early
+        run: |
+          echo $RELEASE_VERSION
+          if [[ $env.RELEASE_VERSION == *"My long"* ]]; then
+            echo "docs are not built for release-candidates"
+            exit 0
+          fi
       - name: Build static files
         uses: actions/setup-python@v6
         with:
@@ -220,6 +228,7 @@ jobs:
         with:
           path: docs/.build
 
+  # don't run on pre-release commits
   deploy_docs:
     permissions:
       id-token: write
@@ -231,6 +240,16 @@ jobs:
     runs-on: ubuntu-latest
     needs: build_docs
     steps:
+      - uses: actions/checkout@v6
+      - name: Set env
+        run: echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
+      - name: Stop early
+        run: |
+          echo $RELEASE_VERSION
+          if [[ $env.RELEASE_VERSION == *"My long"* ]]; then
+            echo "docs are not built for release-candidates"
+            exit 0
+          fi
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
